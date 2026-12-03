@@ -1,6 +1,6 @@
 import type React from "react";
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
-import { InsertCard, PictureInPicture, ShotCamera, SplitScreen, Vignette, type Corner, type CamState, type Shot } from "../../assets/camera";
+import { InsertCard, PictureInPicture, SplitScreen, Vignette, type Corner, type CamState, type Shot } from "../../assets/camera";
 import type { TimeOfDay } from "../../assets/backdrops";
 import { Caption, ChapterBadge } from "./cards";
 import type { SfxCue } from "./sfxTypes";
@@ -50,7 +50,9 @@ export const SceneRenderer: React.FC<{ readonly spec: SceneSpec; readonly index:
   const t = frame / fps;
   const time = Array.isArray(spec.time) ? interpolate(frame, [0, durationInFrames - 1], spec.time as [number, number]) : (spec.time as TimeOfDay | number);
   const line = spec.lines.find((l) => t >= l.from && t < l.from + l.dur) ?? null;
-  const world = <VueWorld time={typeof time === "string" ? 0 : time} actors={spec.actors} lines={spec.lines} />;
+  const renderWorld = (shots: readonly Shot[], width: number, height: number): React.ReactNode => (
+    <VueWorld time={typeof time === "string" ? 0 : time} actors={spec.actors} lines={spec.lines} shots={shots} width={width} height={height} />
+  );
   // Dunia di dalam sisipan harus memakai waktu adegan, bukan waktu sisipan: geser frame mundur sebesar awal sisipan.
   const worldAt = (ins: Insert, node: React.ReactNode): React.ReactNode => (
     <Sequence from={-Math.round(ins.from * fps)} layout="none">
@@ -59,7 +61,7 @@ export const SceneRenderer: React.FC<{ readonly spec: SceneSpec; readonly index:
   );
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <ShotCamera shots={spec.shots}>{world}</ShotCamera>
+      {renderWorld(spec.shots, W, H)}
       {spec.inserts.map((ins) => {
         const camera = ins.camera ?? DEFAULT_PANEL_CAM;
         let node: React.ReactNode;
@@ -67,15 +69,7 @@ export const SceneRenderer: React.FC<{ readonly spec: SceneSpec; readonly index:
           node = <InsertCard inset={ins.inset}>{ins.content}</InsertCard>;
         } else if (ins.layout === "split") {
           const lw = Math.round((W - GAP) * (ins.ratio ?? 0.5));
-          node = (
-            <SplitScreen
-              width={W}
-              height={H}
-              ratio={ins.ratio ?? 0.5}
-              left={worldAt(ins, <ShotCamera shots={still(camera)} width={lw} height={H}>{world}</ShotCamera>)}
-              right={ins.content}
-            />
-          );
+          node = <SplitScreen width={W} height={H} ratio={ins.ratio ?? 0.5} left={worldAt(ins, renderWorld(still(camera), lw, H))} right={ins.content} />;
         } else {
           const pw = ins.pip?.width ?? 560;
           const ph = ins.pip?.height ?? 420;
@@ -86,7 +80,7 @@ export const SceneRenderer: React.FC<{ readonly spec: SceneSpec; readonly index:
               pipWidth={pw}
               pipHeight={ph}
               corner={ins.corner ?? "topRight"}
-              pip={ins.content === "world" ? worldAt(ins, <ShotCamera shots={still(camera)} width={pw} height={ph}>{world}</ShotCamera>) : ins.content}
+              pip={ins.content === "world" ? worldAt(ins, renderWorld(still(camera), pw, ph)) : ins.content}
             >
               {null}
             </PictureInPicture>

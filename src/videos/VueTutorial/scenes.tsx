@@ -1,7 +1,5 @@
-import type React from "react";
-import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Shot } from "../../assets/camera";
-import { BrowserMock, CodeEditor, CounterApp, FileTree, LaptopFromBehind, Terminal, type TermLine, type TreeNode } from "../../assets/screens";
+import { BrowserMock, CodeEditor, CounterApp, FileTree, Terminal, type TermLine, type TreeNode } from "../../assets/screens";
 import { ButtonsApp, ErrorPage, InfoCard, TitleCard } from "./cards";
 import type { SceneSpec } from "./SceneRenderer";
 import { fitLines } from "./voiceover";
@@ -9,13 +7,6 @@ import { CAM } from "./world";
 
 // 12 scene video "Cara Install & Menggunakan Vue JS" (±3 menit). Setiap scene = data: dialog, ekspresi, bidikan kamera,
 // dan sisipan layar. Waktu di dalam scene dalam detik; waktu di dalam sisipan dihitung dari awal sisipan itu.
-
-// Laptop dari belakang tangan; kamera mengitari dari `from` ke `to` derajat selama sisipan.
-const Behind: React.FC<{ readonly lines: readonly TermLine[]; readonly from?: number; readonly to?: number }> = ({ lines, from = -30, to = -18 }) => {
-  const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
-  return <LaptopFromBehind yaw={interpolate(frame, [0, durationInFrames - 1], [from, to])} screen={<Terminal lines={lines} fontSize={32} />} />;
-};
 
 // Jendela ketikan (detik, waktu sisipan) dari isi sisipan: baris `cmd` terminal, atau kode yang diketik editor.
 const termTyping = (lines: readonly TermLine[]): { at: number; dur: number }[] => lines.filter((l) => l.kind === "cmd").map((l) => ({ at: l.at, dur: l.text.length / (l.speed ?? 22) }));
@@ -182,7 +173,7 @@ export const BASE_SCENES: readonly SceneSpec[] = [
       { who: "robot", from: 11.2, dur: 3.6, text: "Kalau muncul nomor versi, kita siap lanjut." },
     ],
     cues: [{ at: 12.8, event: "ding", volume: 0.35 }],
-    inserts: [{ from: 7.4, dur: 7.4, layout: "full", typing: termTyping(NODE_CHECK), content: <Behind lines={NODE_CHECK} /> }],
+    inserts: [{ from: 7.4, dur: 7.4, layout: "split", ratio: 0.45, camera: CAM.twoShot, typing: termTyping(NODE_CHECK), content: <Terminal fontSize={34} lines={NODE_CHECK} /> }],
   },
   // 4. Install
   {
@@ -212,7 +203,7 @@ export const BASE_SCENES: readonly SceneSpec[] = [
     ],
     cues: [{ at: 12.5, event: "pop_claude", volume: 0.3 }, { at: 13.5, event: "pop_claude", volume: 0.3 }, { at: 14.5, event: "pop_claude", volume: 0.3 }, { at: 15.5, event: "pop_claude", volume: 0.3 }],
     inserts: [
-      { from: 6.4, dur: 3.5, layout: "full", typing: termTyping(CREATE_CMD), content: <Behind lines={CREATE_CMD} /> },
+      { from: 6.4, dur: 3.5, layout: "split", ratio: 0.45, camera: CAM.twoShot, typing: termTyping(CREATE_CMD), content: <Terminal fontSize={34} lines={CREATE_CMD} /> },
       { from: 9.9, dur: 9.6, layout: "full", typing: termTyping(CREATE_PROMPTS), content: <Terminal fontSize={42} lines={CREATE_PROMPTS} /> },
     ],
   },
