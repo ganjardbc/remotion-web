@@ -63,8 +63,8 @@ const DESK_LAYOUT: Layout = { wide: { fx: 500, fy: 923, z: 1.5 }, behindX: [400,
 // Ruang kelas: guru di atas meja tinggi di kiri (deskX), murid berdiri di lantai kanan (behindX, garis lantai di depan meja), keduanya saling menghadap.
 const CLASS_LAYOUT: Layout = { wide: { fx: 430, fy: 900, z: 1.3 }, behindX: [680, 540, 400], deskX: [245, 400, 300], behindFloor: 1442, deskFloor: 1094, behindScale: 0.9, deskScale: 0.7 };
 
-// Studio podcast: Ganjar di kiri balik meja, pembicara kedua di kanan atas meja, ruang tengah terbuka untuk mic.
-const PODCAST_LAYOUT: Layout = { wide: { fx: 500, fy: 923, z: 1.45 }, behindX: [360, 720, 540], deskX: [730, 300, 520], behindFloor: 1442, deskFloor: 1293, behindScale: 1.143, deskScale: 0.65 };
+// Studio podcast: Ganjar di kiri balik meja, pembicara kedua di kanan atas meja, ruang tengah lega untuk mic dan tablet sponsor.
+const PODCAST_LAYOUT: Layout = { wide: { fx: 540, fy: 923, z: 1.32 }, behindX: [275, 760, 540], deskX: [815, 260, 520], behindFloor: 1442, deskFloor: 1293, behindScale: 1.143, deskScale: 0.65 };
 
 // Keyboard di meja (koordinat dunia 1080x1920): x, y = pojok kiri atas sebelum diskala; scale mengecilkan terhadap tengah bawah.
 const KEYBOARD = { x: 298, y: 1199, scale: 0.82, scaleY: 0.7, skew: 42 } as const;

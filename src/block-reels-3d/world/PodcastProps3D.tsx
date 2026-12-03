@@ -1,7 +1,9 @@
 import React from "react";
-import { Box, DESK_H, wx } from "./shared";
+import { staticFile } from "remotion";
+import { useImageTexture } from "../kit";
+import { Box, DESK_H, useCanvasTexture, wx } from "./shared";
 
-// Properti studio podcast di atas meja: dua mikrofon dengan boom arm & pop filter, audio interface/mixer, dan mug.
+// Properti studio podcast di atas meja: dua mikrofon dengan boom arm & pop filter, tablet sponsor di tengah meja, audio interface/mixer, dan mug.
 
 const Mic3D: React.FC<{ readonly pos: readonly [number, number, number]; readonly rotY: number; readonly height: number; readonly reach?: number }> = ({
   pos,
@@ -52,27 +54,121 @@ const Mic3D: React.FC<{ readonly pos: readonly [number, number, number]; readonl
   </group>
 );
 
+// Tablet berpenyangga di tengah meja. Jika `imageSrc` diisi (mis. `staticFile("nama-gambar.png")`), layar menampilkan gambar tersebut;
+// jika kosong, tampil kartu sponsor bawaan (Coderium / @ganjar_hadiatna).
+const TabletImageScreen: React.FC<{ readonly src: string }> = ({ src }) => {
+  const tex = useImageTexture(src);
+  if (!tex) return null;
+  return (
+    <mesh position={[0, 0, 0.15]}>
+      <planeGeometry args={[7.4, 4.16]} />
+      <meshBasicMaterial map={tex} toneMapped={false} />
+    </mesh>
+  );
+};
+
+const TabletDefaultScreen: React.FC = () => {
+  const tex = useCanvasTexture(
+    (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, "#1d357a");
+      g.addColorStop(1, "#3051b8");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      // Lencana kecil "POWERED BY"
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      ctx.beginPath();
+      ctx.roundRect(w / 2 - 115, 42, 230, 38, 19);
+      ctx.fill();
+      ctx.fillStyle = "#dce6ff";
+      ctx.font = "700 20px Poppins, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("POWERED BY", w / 2, 62);
+
+      // Ikon kurung kode </> + nama brand
+      ctx.fillStyle = "#ff914d";
+      ctx.font = "800 58px Poppins, sans-serif";
+      ctx.fillText("</>", w / 2, 148);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 56px Poppins, sans-serif";
+      ctx.fillText("CODERIUM", w / 2, 218);
+
+      ctx.fillStyle = "#ff914d";
+      ctx.font = "600 28px Poppins, sans-serif";
+      ctx.fillText("@ganjar_hadiatna", w / 2, 274);
+    },
+    512,
+    340,
+    "podcast-tablet-sponsor",
+  );
+  return (
+    <mesh position={[0, 0, 0.15]}>
+      <planeGeometry args={[6.9, 4.55]} />
+      <meshBasicMaterial map={tex} toneMapped={false} />
+    </mesh>
+  );
+};
+
+const Tablet3D: React.FC<{ readonly pos: readonly [number, number, number]; readonly imageSrc?: string }> = ({ pos, imageSrc }) => (
+  <group position={[pos[0], pos[1], pos[2]]}>
+    {/* Dudukan tablet */}
+    <Box size={[4.2, 0.28, 2.8]} pos={[0, 0.14, 0]} color="#181c28" roughness={0.5} />
+    <Box size={[1.4, 2.2, 0.35]} pos={[0, 1.2, -0.4]} color="#252b3d" rot={[-0.25, 0, 0]} />
+    {/* Bodi & layar tablet miring menghadap kamera */}
+    <group position={[0, 2.55, 0]} rotation={[-0.22, 0, 0]}>
+      <Box size={[7.8, 4.6, 0.28]} pos={[0, 0, 0]} color="#121622" roughness={0.4} />
+      {imageSrc ? <TabletImageScreen src={imageSrc} /> : <TabletDefaultScreen />}
+      <pointLight position={[0, 0, 3]} color={imageSrc ? "#ff7b29" : "#4d79ff"} intensity={28} distance={18} decay={2} />
+    </group>
+  </group>
+);
+
+// Mug studio bergagang dengan isi kopi hangat.
+const Mug3D: React.FC<{ readonly pos: readonly [number, number, number] }> = ({ pos }) => (
+  <group position={[pos[0], pos[1], pos[2]]} rotation={[0, 96.8, 0]}>
+    {/* Badan mug */}
+    <mesh position={[0, 0.85, 0]} castShadow receiveShadow>
+      <cylinderGeometry args={[0.82, 0.76, 1.7, 20]} />
+      <meshStandardMaterial color="#e9dcc6" roughness={0.45} />
+    </mesh>
+    {/* Kopi di dalam mug */}
+    <mesh position={[0, 1.62, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[0.7, 20]} />
+      <meshStandardMaterial color="#2b1910" roughness={0.25} />
+    </mesh>
+    {/* Gagang mug */}
+    <Box size={[0.55, 0.22, 0.22]} pos={[0.92, 1.25, 0]} color="#e9dcc6" />
+    <Box size={[0.22, 0.85, 0.22]} pos={[1.15, 0.9, 0]} color="#e9dcc6" />
+    <Box size={[0.55, 0.22, 0.22]} pos={[0.92, 0.55, 0]} color="#e9dcc6" />
+  </group>
+);
+
 export const PodcastProps3D: React.FC = () => (
   <>
     {/* Mic untuk pembicara di balik meja (Ganjar, kiri) dan tamu di atas meja (kanan). */}
-    <Mic3D pos={[wx(435), DESK_H, 2.2]} rotY={2.55} height={6.6} reach={2.8} />
-    <Mic3D pos={[wx(615), DESK_H, 9.6]} rotY={-1.95} height={2.5} reach={1.6} />
-    {/* Audio interface / mixer di tengah meja. */}
-    <group position={[wx(495), DESK_H, 11.4]} rotation={[0, 0.08, 0]}>
-      <Box size={[4.8, 0.65, 3.0]} pos={[0, 0.325, 0]} color="#1b1f2d" roughness={0.45} />
-      {[-1.5, -0.6, 0.3, 1.2].map((kx) => (
-        <mesh key={kx} position={[kx, 0.72, 0.55]}>
-          <cylinderGeometry args={[0.22, 0.24, 0.22, 14]} />
+    <Mic3D pos={[wx(355), DESK_H, 2.2]} rotY={2.55} height={6.6} reach={2.8} />
+    <Mic3D pos={[wx(700), DESK_H, 9.6]} rotY={-1.95} height={2.5} reach={1.6} />
+
+    {/* Tablet sponsor di tengah meja */}
+    <Tablet3D pos={[wx(545), DESK_H, 10.6]} imageSrc={staticFile("sajiin-sponsor.png")} />
+
+    {/* Audio interface / tombol mic di sisi kiri meja. */}
+    <group position={[wx(215), DESK_H, 11.4]} rotation={[0, 0.14, 0]}>
+      <Box size={[4.4, 0.6, 2.8]} pos={[0, 0.3, 0]} color="#1b1f2d" roughness={0.45} />
+      {[-1.3, -0.45, 0.4, 1.25].map((kx) => (
+        <mesh key={kx} position={[kx, 0.68, 0.5]}>
+          <cylinderGeometry args={[0.2, 0.22, 0.22, 14]} />
           <meshStandardMaterial color="#8b95ab" roughness={0.4} metalness={0.5} />
         </mesh>
       ))}
-      <Box size={[1.4, 0.05, 0.25]} pos={[-0.9, 0.67, -0.65]} color="#38d399" emissive="#38d399" emissiveIntensity={0.9} cast={false} />
-      <Box size={[1.4, 0.05, 0.25]} pos={[0.9, 0.67, -0.65]} color="#ff6b3d" emissive="#ff6b3d" emissiveIntensity={0.9} cast={false} />
+      <Box size={[1.3, 0.05, 0.24]} pos={[-0.85, 0.63, -0.6]} color="#38d399" emissive="#38d399" emissiveIntensity={0.9} cast={false} />
+      <Box size={[1.3, 0.05, 0.24]} pos={[0.85, 0.63, -0.6]} color="#ff6b3d" emissive="#ff6b3d" emissiveIntensity={0.9} cast={false} />
     </group>
-    {/* Mug studio di kiri meja. */}
-    <mesh position={[wx(290), DESK_H + 0.75, 11.8]} castShadow>
-      <cylinderGeometry args={[0.72, 0.66, 1.5, 18]} />
-      <meshStandardMaterial color="#d98c4f" roughness={0.55} />
-    </mesh>
+
+    {/* Mug di depan Ganjar, di sebelah kanan microphone. */}
+    <Mug3D pos={[wx(240), DESK_H, 3.4]} />
   </>
 );

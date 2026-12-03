@@ -163,6 +163,25 @@ export const useHtmlTexture = (key: string, node: React.ReactNode, w: number, h:
     return rasterize(svg, Math.round(w * scale), Math.round(h * scale));
   });
 
+// Gambar statis (PNG/JPG/WebP dari public/ lewat staticFile) menjadi tekstur Three.js dengan delayRender otomatis.
+export const useImageTexture = (src: string): THREE.Texture | null =>
+  useAsyncTexture(`img:${src}`, () =>
+    new Promise((resolve, reject) => {
+      const loader = new THREE.TextureLoader();
+      loader.load(
+        src,
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = 8;
+          tex.needsUpdate = true;
+          resolve(tex);
+        },
+        undefined,
+        reject,
+      );
+    }),
+  );
+
 // ---------- Kubus ----------
 
 type Dims = { readonly w: number; readonly h: number; readonly d: number };
