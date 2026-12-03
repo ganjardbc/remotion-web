@@ -1,3 +1,54 @@
 {
-  "lines": {}
+  "lines": {
+    "bertahan-01": {
+      "hash": "997569ed6fea",
+      "file": "voiceover/bertahan-01.mp3",
+      "duration": 7.1
+    },
+    "bertahan-02": {
+      "hash": "8d75905febaa",
+      "file": "voiceover/bertahan-02.mp3",
+      "duration": 5.38
+    },
+    "cta-01": {
+      "hash": "a03e151fe862",
+      "file": "voiceover/cta-01.mp3",
+      "duration": 5.94
+    },
+    "hook-01": {
+      "hash": "3d07ab84098f",
+      "file": "voiceover/hook-01.mp3",
+      "duration": 4.46
+    },
+    "hook-02": {
+      "hash": "21aace06a3b2",
+      "file": "voiceover/hook-02.mp3",
+      "duration": 3.02
+    },
+    "kabar-01": {
+      "hash": "003b374d09e8",
+      "file": "voiceover/kabar-01.mp3",
+      "duration": 6.18
+    },
+    "kabar-02": {
+      "hash": "e4d9451c5b1e",
+      "file": "voiceover/kabar-02.mp3",
+      "duration": 7.55
+    },
+    "nganggur-01": {
+      "hash": "a6b81198342f",
+      "file": "voiceover/nganggur-01.mp3",
+      "duration": 2.07
+    },
+    "nganggur-02": {
+      "hash": "cefafd0d39aa",
+      "file": "voiceover/nganggur-02.mp3",
+      "duration": 8.23
+    },
+    "pelajaran-01": {
+      "hash": "f841d660b2c9",
+      "file": "voiceover/pelajaran-01.mp3",
+      "duration": 7.99
+    }
+  }
 }

@@ -15,5 +15,5 @@ export const VO_SETTINGS: VoSettings = { model: "eleven_v4", speed: null };
 export const VO_MANIFEST: Readonly<Record<string, VoEntry>> = (manifest as { lines: Record<string, VoEntry> }).lines;
 
 export const CAPTION =
-  "Kena PHK mendadak di Senin pagi setelah dua tahun kerja, lalu nganggur empat bulan dan di-ghosting HR. Titik baliknya justru datang dari teman—jadi programmer bukan cuma soal jago ngoding, tapi juga jago berteman.";
+  "Kena PHK mendadak di Senin pagi setelah dua tahun kerja, lalu nganggur empat bulan dan bertahan pakai pesangon serta tabungan buat menafkahi anak dan istri. Titik baliknya datang dari teman—jadi programmer bukan cuma soal jago ngoding, tapi juga jago berteman.";
 export const HASHTAGS = ["#DeveloperIndonesia", "#AIForDeveloper", "#CareerDeveloper", "#ProgrammerIndonesia", "#TechMindset"] as const;
