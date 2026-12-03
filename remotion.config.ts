@@ -11,3 +11,5 @@ Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(2);
+// @remotion/three: WebGL di Chromium headless (render CLI dan Lambda memakai angle).
+Config.setChromiumOpenGlRenderer("angle");
