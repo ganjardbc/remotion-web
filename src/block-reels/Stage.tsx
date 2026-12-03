@@ -9,23 +9,23 @@ import { DESK_TOP, DeskFront, DeskTop, Foreground, H, Layer, Lighting, Monitor, 
 // kubus 3D tetap tajam. Sudut pandang 3D karakter datang dari `pitch` dan `yaw`.
 
 // Tinggi karakter (px) pada zoom 1; di atas meja dikali PLACE_DESK.
-const HEIGHT: Readonly<Record<CharacterId, number>> = { ganjar: 700, robot: 450, claudecode: 330 };
-const PLACE_DESK = 0.8;
+export const HEIGHT: Readonly<Record<CharacterId, number>> = { ganjar: 700, robot: 450, claudecode: 330 };
+export const PLACE_DESK = 0.8;
 // Telapak kaki di bawah garis lantai nominal (pecahan tinggi): Claude Code (acuan tata letak) paling rendah, Robot dan Ganjar lebih tinggi.
 // Dipakai agar karakter di atas meja menapak di titik yang sama dan bayangan kontak tepat di bawah telapak.
 const FEET: Readonly<Record<CharacterId, number>> = { ganjar: 0.06, robot: 0.03, claudecode: 0.12 };
-const ORDER = { kiri: 0, tengah: 1, kanan: 2 } as const;
+export const ORDER = { kiri: 0, tengah: 1, kanan: 2 } as const;
 // Titik layar tempat fokus kamera diletakkan: di bawah caption atas, di atas zona bawah antarmuka.
 const SCREEN = { x: 540, y: 880 };
-const ZOOM = {
+export const ZOOM = {
   medium: { ganjar: 2.1, robot: 1.8, claudecode: 1.7 },
   closeUp: { ganjar: 3.4, robot: 2.4, claudecode: 2.4 },
   extremeCloseUp: { ganjar: 6.2, robot: 4.2, claudecode: 4.2 },
 } as const;
-const DUTCH_DEG = 7;
-const PUSH = 0.15;
-const REVEAL_SEC = 2.6;
-const REVEAL_HOLD = 0.3;
+export const DUTCH_DEG = 7;
+export const PUSH = 0.15;
+export const REVEAL_SEC = 2.6;
+export const REVEAL_HOLD = 0.3;
 const PITCH: Partial<Record<ShotKind, number>> = { lowAngle: 14, highAngle: -32, birdsEye: -62 };
 const YAW_BLEND = 0.4;
 
@@ -37,7 +37,7 @@ const size = (who: CharacterId, h: number): { readonly width: number; readonly t
 
 type Actor = { readonly cue: BlockCast; readonly x: number; readonly floor: number; readonly h: number; readonly place: Place; readonly yaw?: number; readonly pitch?: number };
 
-const placeOf = (cue: BlockCast): Place => cue.place ?? (cue.character === "ganjar" ? "belakang" : "meja");
+export const placeOf = (cue: BlockCast): Place => cue.place ?? (cue.character === "ganjar" ? "belakang" : "meja");
 
 // Posisi dari tata letak latar: tiap kelompok `place` diisi berurutan menurut `position`.
 const buildActors = (scene: BlockScene, lay: Layout): Actor[] => {
@@ -54,9 +54,9 @@ const buildActors = (scene: BlockScene, lay: Layout): Actor[] => {
 
 // ---------- Ekspresi, gerak, arah badan ----------
 
-const speakingAt = (lines: readonly BlockLine[], who: CharacterId, t: number): boolean => lines.some((l) => l.who === who && t >= l.from && t < l.from + l.dur - 0.15);
+export const speakingAt = (lines: readonly BlockLine[], who: CharacterId, t: number): boolean => lines.some((l) => l.who === who && t >= l.from && t < l.from + l.dur - 0.15);
 
-const expressionAt = (lines: readonly BlockLine[], who: CharacterId, t: number, base: string): string => {
+export const expressionAt = (lines: readonly BlockLine[], who: CharacterId, t: number, base: string): string => {
   let e = base;
   let at = -1;
   for (const l of lines) {
@@ -76,7 +76,7 @@ const expressionAt = (lines: readonly BlockLine[], who: CharacterId, t: number, 
   return e;
 };
 
-const gestureKeys = (lines: readonly BlockLine[], who: CharacterId, base: string | null | undefined): { readonly at: number; readonly gesture: Gesture }[] => {
+export const gestureKeys = (lines: readonly BlockLine[], who: CharacterId, base: string | null | undefined): { readonly at: number; readonly gesture: Gesture }[] => {
   const perLine = lines.flatMap((l) => {
     const m = l.motions?.[who];
     return m ? [{ at: l.from + (l.motionAt?.[who] ?? 0.1), gesture: m as Gesture }] : [];
@@ -87,7 +87,7 @@ const gestureKeys = (lines: readonly BlockLine[], who: CharacterId, base: string
 };
 
 // Pendengar berputar ke pembicara (34 derajat), pembicara sedikit lebih ke kamera (10); berpindah 0,4 dtk tiap giliran.
-const blockYaw = (lines: readonly BlockLine[], who: CharacterId, x: number, xOf: (c: CharacterId) => number | undefined, t: number, k = 1): number => {
+export const blockYaw = (lines: readonly BlockLine[], who: CharacterId, x: number, xOf: (c: CharacterId) => number | undefined, t: number, k = 1): number => {
   const toward = (c: CharacterId | undefined): number => {
     const cx = c ? xOf(c) : undefined;
     return cx === undefined || cx === x ? 1 : Math.sign(cx - x);
@@ -146,10 +146,10 @@ const ContactShadow: React.FC<{ readonly x: number; readonly y: number; readonly
 
 type Cam = { readonly fx: number; readonly fy: number; readonly z: number; readonly rot: number; readonly shake: number };
 type Resolved = Cam & { readonly ax: number; readonly ay: number };
-type ShotPlan = { readonly kind: ShotKind; readonly speaker: CharacterId; readonly start: number; readonly dur: number; readonly push: boolean };
+export type ShotPlan = { readonly kind: ShotKind; readonly speaker: CharacterId; readonly start: number; readonly dur: number; readonly push: boolean };
 
 
-const shotPlanAt = (scene: BlockScene, t: number): ShotPlan => {
+export const shotPlanAt = (scene: BlockScene, t: number): ShotPlan => {
   let line: BlockLine = scene.lines[0];
   for (const l of scene.lines) if (l.from <= t) line = l;
   if (!line?.shot) return { kind: "wide", speaker: line?.who ?? scene.cast[0].character, start: 0, dur: 1, push: false };
@@ -192,9 +192,9 @@ const camFor = (kind: ShotKind, a: Actor, wide: Cam): Cam => {
   }
 };
 
-const ease = (p: number): number => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
-const lerp = (a: number, b: number, p: number): number => a + (b - a) * p;
-const noise = (f: number, seed: number): number => Math.sin(f * 0.37 + seed) * 0.5 + Math.sin(f * 0.91 + seed * 2.1) * 0.3 + Math.sin(f * 1.73 + seed * 3.3) * 0.2;
+export const ease = (p: number): number => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
+export const lerp = (a: number, b: number, p: number): number => a + (b - a) * p;
+export const noise = (f: number, seed: number): number => Math.sin(f * 0.37 + seed) * 0.5 + Math.sin(f * 0.91 + seed * 2.1) * 0.3 + Math.sin(f * 1.73 + seed * 3.3) * 0.2;
 
 // Kamera hidup: geser sangat pelan supaya lapisan berparalaks terlihat bergerak walau shot ditahan.
 const camAt = (plan: ShotPlan, a: Actor, t: number, wide: Cam): Cam => {

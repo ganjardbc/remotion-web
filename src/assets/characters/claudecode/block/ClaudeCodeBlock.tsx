@@ -13,17 +13,17 @@ import { ARM, BODY, CENTER_X, COLORS as C, EYE, LEG, LEG_X } from "../rig/geomet
 
 export const CLAUDE_CODE_BLOCK_EXPRESSIONS = CLAUDE_CODE_EXPRESSIONS;
 
-const BODY_DEPTH = 8;
-const ARM_DEPTH = 3;
-const LEG_DEPTH = 2;
-const LEG_H = LEG.bottom - LEG.top;
+export const BODY_DEPTH = 8;
+export const ARM_DEPTH = 3;
+export const LEG_DEPTH = 2;
+export const LEG_H = LEG.bottom - LEG.top;
 
 const flat: Paint = (w, h) => <rect width={w} height={h} fill={C.orange} />;
 const top: Paint = (w, h) => <rect width={w} height={h} fill={C.orangeLight} />;
 const dark: Paint = (w, h) => <rect width={w} height={h} fill={C.orangeDark} />;
 
 // Koordinat sisi: 10 unit per U. Mata dipusatkan relatif ke kiri badan.
-const bodyFront =
+export const bodyFront =
   (e: RobotExpression): Paint =>
   (w, h) => (
     <>
@@ -36,7 +36,7 @@ const bodyFront =
     </>
   );
 
-const SOLID: Faces = { front: flat, back: flat, left: flat, right: flat, top, bottom: dark };
+export const SOLID: Faces = { front: flat, back: flat, left: flat, right: flat, top, bottom: dark };
 
 export type ClaudeCodeBlockProps = PropDrivenProps<RobotExpression> & {
   // Sudut putar badan (derajat). 0 = menghadap kamera.

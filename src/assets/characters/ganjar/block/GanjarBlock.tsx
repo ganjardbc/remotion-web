@@ -15,13 +15,13 @@ export type GanjarBlockExpression = GanjarExpression;
 export const GANJAR_BLOCK_EXPRESSIONS = Object.keys(EXPRESSIONS) as readonly GanjarBlockExpression[];
 
 // Kepala diperkecil dari pangkal leher supaya selebar badan (kepala 10 U, badan 9 U): 0,8 = kepala 8 x 7,2 x 7,2 U.
-const HEAD_SCALE = 0.9;
+export const HEAD_SCALE = 0.9;
 // Kedalaman kepala (depan ke belakang) dipendekkan dari 9 U; rambut 0,6 U lebih dalam.
-const HEAD_DEPTH = 7;
+export const HEAD_DEPTH = 7;
 // Lengan dikecilkan dari 3,6 x 10 x 3,6 U; bahu (ARM_X) ikut merapat ke badan 9 U.
-const ARM_W = 3;
-const ARM_LEN = 10;
-const ARM_X = 6.1;
+export const ARM_W = 3;
+export const ARM_LEN = 10;
+export const ARM_X = 6.1;
 
 const C = {
   skin: "#f2b98c",
@@ -227,7 +227,7 @@ const soleBottom: Paint = (w, h) => <rect width={w} height={h} fill={C.sole} />;
 
 // ---------- Karakter ----------
 
-const headFaces = (e: GanjarBlockExpression, mods?: FaceMods): Faces => ({
+export const headFaces = (e: GanjarBlockExpression, mods?: FaceMods): Faces => ({
   front: headFront(e, mods),
   back: skinFlat,
   left: headSide,
@@ -235,7 +235,7 @@ const headFaces = (e: GanjarBlockExpression, mods?: FaceMods): Faces => ({
   bottom: skinBottom,
 });
 
-const HAIR_FACES: Faces = {
+export const HAIR_FACES: Faces = {
   front: hairFront,
   back: hairBack,
   left: hairSide,
@@ -243,9 +243,9 @@ const HAIR_FACES: Faces = {
   top: hairTop,
 };
 
-const TORSO: Faces = { front: torsoFront, back: torsoBack, left: shirtBase, right: shirtBase, top: shirtTopFlat, bottom: pantsTop };
-const ARM: Faces = { front: armSide, back: armSide, left: armSide, right: armSide, top: shirtTopFlat, bottom: skinBottom };
-const LEG: Faces = { front: legFront, back: legBase, left: legSide, right: flip(legSide), top: pantsTop, bottom: soleBottom };
+export const TORSO: Faces = { front: torsoFront, back: torsoBack, left: shirtBase, right: shirtBase, top: shirtTopFlat, bottom: pantsTop };
+export const ARM: Faces = { front: armSide, back: armSide, left: armSide, right: armSide, top: shirtTopFlat, bottom: skinBottom };
+export const LEG: Faces = { front: legFront, back: legBase, left: legSide, right: flip(legSide), top: pantsTop, bottom: soleBottom };
 
 export type GanjarBlockProps = PropDrivenProps<GanjarBlockExpression> & {
   // Sudut putar badan (derajat). 0 = menghadap kamera.

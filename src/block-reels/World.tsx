@@ -63,6 +63,9 @@ const DESK_LAYOUT: Layout = { wide: { fx: 500, fy: 923, z: 1.5 }, behindX: [400,
 // Ruang kelas: guru di atas meja tinggi di kiri (deskX), murid berdiri di lantai kanan (behindX, garis lantai di depan meja), keduanya saling menghadap.
 const CLASS_LAYOUT: Layout = { wide: { fx: 430, fy: 900, z: 1.3 }, behindX: [680, 540, 400], deskX: [245, 400, 300], behindFloor: 1442, deskFloor: 1094, behindScale: 0.9, deskScale: 0.7 };
 
+// Studio podcast: Ganjar di kiri balik meja, pembicara kedua di kanan atas meja, ruang tengah terbuka untuk mic.
+const PODCAST_LAYOUT: Layout = { wide: { fx: 500, fy: 923, z: 1.45 }, behindX: [360, 720, 540], deskX: [730, 300, 520], behindFloor: 1442, deskFloor: 1293, behindScale: 1.143, deskScale: 0.65 };
+
 // Keyboard di meja (koordinat dunia 1080x1920): x, y = pojok kiri atas sebelum diskala; scale mengecilkan terhadap tengah bawah.
 const KEYBOARD = { x: 298, y: 1199, scale: 0.82, scaleY: 0.7, skew: 42 } as const;
 
@@ -224,6 +227,78 @@ const CafeMid: React.FC = () => (
   </>
 );
 
+// Studio podcast malam: dinding akustik gelap dengan panel peredam suara, garis LED hangat, dan tanda ON AIR redup.
+const PodcastFar: React.FC = () => {
+  const cols = 6;
+  const rows = 5;
+  const pw = 136;
+  const ph = 136;
+  return (
+    <>
+      <div style={{ ...abs, left: 0, top: 0, width: W, height: H, background: "linear-gradient(180deg,#0c0e18 0%,#141829 58%,#1a1f36 100%)" }} />
+      {/* Grid panel busa akustik. */}
+      {Array.from({ length: rows }, (_, r) =>
+        Array.from({ length: cols }, (_, c) => (
+          <div
+            key={`${r}-${c}`}
+            style={{
+              ...abs,
+              left: 96 + c * (pw + 18),
+              top: 170 + r * (ph + 18),
+              width: pw,
+              height: ph,
+              borderRadius: 12,
+              backgroundColor: (r + c) % 2 === 0 ? "#1b2138" : "#171c30",
+              border: "2px solid rgba(255,255,255,0.04)",
+            }}
+          />
+        )),
+      )}
+      {/* Garis aksen LED studio di belakang. */}
+      <div style={{ ...abs, left: 100, top: 140, width: W - 200, height: 8, borderRadius: 4, backgroundColor: "#ff7a45", opacity: 0.55, boxShadow: "0 0 28px 8px rgba(255,122,69,0.35)" }} />
+      {/* Tanda ON AIR redup di tengah atas. */}
+      <div
+        style={{
+          ...abs,
+          left: 410,
+          top: 390,
+          width: 260,
+          height: 68,
+          borderRadius: 12,
+          border: "3px solid rgba(255,107,61,0.65)",
+          backgroundColor: "rgba(35,14,12,0.75)",
+          boxShadow: "0 0 36px 8px rgba(255,107,61,0.28)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily: "Poppins, sans-serif",
+          fontWeight: 700,
+          fontSize: 30,
+          letterSpacing: 6,
+          color: "#ff9b76",
+        }}
+      >
+        ON AIR
+      </div>
+    </>
+  );
+};
+
+const PodcastMid: React.FC = () => (
+  <>
+    {/* Tirai akustik gelap di tepi kiri-kanan dan lampu gantung studio hangat. */}
+    <div style={{ ...abs, left: -40, top: -200, width: 140, height: DESK_TOP + 200, background: "linear-gradient(90deg,#090b12 0%,#141829 100%)", opacity: 0.92 }} />
+    <div style={{ ...abs, left: W - 100, top: -200, width: 140, height: DESK_TOP + 200, background: "linear-gradient(90deg,#141829 0%,#090b12 100%)", opacity: 0.92 }} />
+    {[240, 840].map((x) => (
+      <React.Fragment key={x}>
+        <div style={{ ...abs, left: x - 3, top: -100, width: 6, height: 340, backgroundColor: "#1d2233" }} />
+        <div style={{ ...abs, left: x - 34, top: 240, width: 68, height: 42, borderRadius: "24px 24px 8px 8px", backgroundColor: "#23293d" }} />
+        <div style={{ ...abs, left: x - 20, top: 278, width: 40, height: 18, borderRadius: "50%", backgroundColor: "#ffd29d", boxShadow: "0 0 42px 14px rgba(255,195,120,0.45)" }} />
+      </React.Fragment>
+    ))}
+  </>
+);
+
 // Ruang kelas malam: dinding biru gelap, papan tulis besar berbingkai kayu dengan coretan kapur, lantai kayu di bidang fokus.
 const CHALK = "#e9f0ea";
 const ClassFar: React.FC = () => (
@@ -330,6 +405,7 @@ export const SETS: Readonly<Record<BlockSet, SetSpec>> = {
   terminal: { bg: "#070b1d", layout: DESK_LAYOUT, monitor: MON, keyAt: [36, 34], deskBottom: "#0a0e24", keys: ["#2a3a7a", "#141c40"], deskTop: "#1a2246", deskFront: "#0e1330", deskEdge: "#3f56a3", filter: "brightness(0.95) saturate(1.1) hue-rotate(-4deg)", key: "rgba(120,160,255,0.22)", vignette: 0.55, screen: "#12204f", light: { faces: { front: { color: "#82aaff", opacity: 0.1 }, top: { color: "#aac8ff", opacity: 0.16 }, left: { color: "#6e96ff", opacity: 0.12 }, right: { color: "#6e96ff", opacity: 0.22 } }, gradient: 0.2 }, Far: CodeFar, Mid: CodeMid },
   kelas: { bg: "#15202e", layout: CLASS_LAYOUT, Floor: ClassFloor, titleOnBoard: true, keyAt: [30, 40], deskBottom: "#3a2a1c", keys: ["#303a58", "#1c2338"], deskTop: "#6a4d33", deskFront: "#2a1d13", deskEdge: "#8d6c4d", filter: "brightness(0.98) saturate(1.05)", key: "rgba(255,210,150,0.26)", vignette: 0.55, screen: "#24407f", light: { faces: { front: { color: "#ffc890", opacity: 0.09 }, top: { color: "#ffdcb0", opacity: 0.18 }, left: { color: "#ffb478", opacity: 0.06 }, right: { color: "#9cc0ff", opacity: 0.14 } }, gradient: 0.16 }, Far: ClassFar, Mid: ClassMid },
   kafe: { bg: "#160a06", layout: DESK_LAYOUT, monitor: MON, keyAt: [36, 34], deskBottom: "#22130d", keys: ["#4a3326", "#2a1a12"], deskTop: "#7b4d2f", deskFront: "#4f2f1c", deskEdge: "#a56d45", filter: "brightness(0.95) saturate(1.1) sepia(0.08)", key: "rgba(255,160,70,0.26)", vignette: 0.62, screen: "#2a3550", light: { faces: { front: { color: "#ffaa5a", opacity: 0.12 }, top: { color: "#ffc882", opacity: 0.2 }, left: { color: "#ff9650", opacity: 0.1 }, right: { color: "#c87846", opacity: 0.16 } }, gradient: 0.16 }, Far: CafeFar, Mid: CafeMid },
+  podcast: { bg: "#0c0e18", layout: PODCAST_LAYOUT, keyAt: [38, 34], deskBottom: "#17141d", keys: ["#2d334d", "#181c2e"], deskTop: "#543f35", deskFront: "#0d0d14", deskEdge: "#7a5e4e", filter: "brightness(0.98) saturate(1.06)", key: "rgba(255,175,115,0.28)", vignette: 0.56, screen: "#24407f", light: { faces: { front: { color: "#ffb884", opacity: 0.1 }, top: { color: "#ffd8b0", opacity: 0.18 }, left: { color: "#ff9d66", opacity: 0.08 }, right: { color: "#7aa2ff", opacity: 0.16 } }, gradient: 0.16 }, Far: PodcastFar, Mid: PodcastMid },
 };
 
 // ---------- Benda di meja ----------

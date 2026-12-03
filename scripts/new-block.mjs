@@ -26,7 +26,7 @@ const fail = (msg) => {
 if (!name || !title || !/^[A-Z][A-Za-z0-9]*$/.test(name)) fail(usage);
 
 const CHARACTERS = ["ganjar", "robot", "claudecode"];
-const SETS = ["mejaMalam", "kantor", "terminal", "kafe", "kelas"];
+const SETS = ["mejaMalam", "kantor", "terminal", "kafe", "kelas", "podcast"];
 const ids = flag("--scenes", "hook,relate,shift,urgency,cara,closing,cta").split(",").map((s) => s.trim());
 const cast = flag("--cast", "ganjar,claudecode").split(",").map((s) => s.trim());
 const sets = flag("--sets", "kantor").split(",").map((s) => s.trim());

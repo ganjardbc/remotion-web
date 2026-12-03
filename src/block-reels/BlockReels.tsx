@@ -53,7 +53,10 @@ const Sound: React.FC<{ readonly scenes: readonly BlockScene[]; readonly starts:
   </>
 );
 
-export const BlockReels: React.FC<{ readonly theme: string; readonly meta: BlockMeta; readonly scenes: readonly BlockScene[] }> = ({ theme, meta, scenes }) => {
+// `StageComponent`: pengganti panggung bawaan (diorama 2D), mis. Stage3D dari src/block-reels-3d. Caption, judul, dan suara tetap sama.
+export type StageProps = { readonly scene: BlockScene; readonly title?: { readonly text: string; readonly highlight?: string } };
+
+export const BlockReels: React.FC<{ readonly theme: string; readonly meta: BlockMeta; readonly scenes: readonly BlockScene[]; readonly StageComponent?: React.ComponentType<StageProps> }> = ({ theme, meta, scenes, StageComponent = Stage }) => {
   const frames = sceneFrames(scenes, meta.voTail);
   const starts = frames.map((_, i) => frames.slice(0, i).reduce((a, b) => a + b, 0));
   // `highlight` (frasa di dalam judul) menjadi sorotan oranye lewat tanda `*...*`.
@@ -64,7 +67,7 @@ export const BlockReels: React.FC<{ readonly theme: string; readonly meta: Block
         <Series>
           {scenes.map((s, i) => (
             <Series.Sequence key={s.id} name={s.id} durationInFrames={frames[i]} premountFor={FPS}>
-              <Stage scene={s} title={i === 0 ? { text: meta.title, highlight: meta.highlight } : undefined} />
+              <StageComponent scene={s} title={i === 0 ? { text: meta.title, highlight: meta.highlight } : undefined} />
               {i === 0 && !SETS[s.set].titleOnBoard ? <OnScreenText scene={{ onScreenText: title, lines: [], tone: "biru" }} top={CARD_TOP} /> : null}
               {/* Gradasi gelap lembut di belakang caption supaya terbaca di atas meja dan bahu depan shot overShoulder. */}
               <div style={{ position: "absolute", left: 0, top: CAPTION_BOX.top - 90, width: 1080, height: 1920 - (CAPTION_BOX.top - 90), background: "linear-gradient(180deg, rgba(3,6,16,0) 0%, rgba(3,6,16,0.55) 30%, rgba(3,6,16,0.7) 100%)" }} />

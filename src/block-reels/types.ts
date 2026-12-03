@@ -7,8 +7,8 @@ export type { CharacterId, ShotKind };
 
 // Latar diorama. `mejaMalam`: kota malam di balik jendela; `kantor`: kantor malam (menara dengan banyak jendela kecil menyala, papan dinding redup);
 // `terminal`: dunia kode (panel kode melayang); `kafe`: bokeh lampu hangat; `kelas`: ruang kelas (papan tulis besar, meja guru di kiri,
-// murid berdiri di lantai kanan).
-export type BlockSet = "mejaMalam" | "kantor" | "terminal" | "kafe" | "kelas";
+// murid berdiri di lantai kanan); `podcast`: studio podcast malam (panel akustik, neon ON AIR, meja, mic, headphone).
+export type BlockSet = "mejaMalam" | "kantor" | "terminal" | "kafe" | "kelas" | "podcast";
 
 // `belakang`: berdiri di balik meja (tubuh bawah tertutup meja); `meja`: berdiri di atas meja (karakter kecil seperti Claude Code).
 export type Place = "belakang" | "meja";

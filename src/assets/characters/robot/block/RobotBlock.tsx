@@ -48,7 +48,7 @@ export const eyeShape = (kind: RobotExpression, side: -1 | 1): React.ReactNode =
   }
 };
 
-const bodyFront =
+export const bodyFront =
   (e: RobotExpression): Paint =>
   (w, h) => (
     <>
@@ -117,12 +117,12 @@ const legSide: Paint = (w, h) => (
 
 // ---------- Bagian ----------
 
-const BODY: Faces = { front: undefined, back: bodyBack, left: bodySide, right: flip(bodySide), top: orangeTop, bottom: orangeDarkFlat };
-const STEM: Faces = { front: creamFlat, back: creamFlat, left: creamFlat, right: creamFlat, top: creamFlat };
-const TIP: Faces = { front: blueFlat, back: blueFlat, left: blueFlat, right: blueFlat, top: blueFlat, bottom: blueFlat };
-const ARM: Faces = { front: creamBand, back: creamBand, left: creamBand, right: creamBand, top: creamFlat, bottom: creamFlat };
-const LEG: Faces = { front: legSide, back: legSide, left: legSide, right: legSide, top: orangeFlat, bottom: orangeDarkFlat };
-const FOOT: Faces = { front: creamBand, back: creamBand, left: creamBand, right: creamBand, top: creamFlat, bottom: creamBand };
+export const BODY: Faces = { front: undefined, back: bodyBack, left: bodySide, right: flip(bodySide), top: orangeTop, bottom: orangeDarkFlat };
+export const STEM: Faces = { front: creamFlat, back: creamFlat, left: creamFlat, right: creamFlat, top: creamFlat };
+export const TIP: Faces = { front: blueFlat, back: blueFlat, left: blueFlat, right: blueFlat, top: blueFlat, bottom: blueFlat };
+export const ARM: Faces = { front: creamBand, back: creamBand, left: creamBand, right: creamBand, top: creamFlat, bottom: creamFlat };
+export const LEG: Faces = { front: legSide, back: legSide, left: legSide, right: legSide, top: orangeFlat, bottom: orangeDarkFlat };
+export const FOOT: Faces = { front: creamBand, back: creamBand, left: creamBand, right: creamBand, top: creamFlat, bottom: creamBand };
 
 export type RobotBlockProps = PropDrivenProps<RobotExpression> & {
   // Sudut putar badan (derajat). 0 = menghadap kamera.
