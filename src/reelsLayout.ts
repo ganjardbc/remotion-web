@@ -53,10 +53,10 @@ export type NarratorMode = keyof typeof NARRATOR_MODES;
 
 // Caption Reels block: kotak (px dari tepi atas dan bawah kanvas) di bawah sisi depan meja diorama (y 1374) dan seluruhnya di atas
 // `safeBottom`, jadi tidak tertutup nama akun dan caption postingan. Tingginya cukup untuk nama pembicara dan satu baris teks.
-export const BLOCK_CAPTION_HEIGHT = 170;
+export const BLOCK_CAPTION_HEIGHT = 150;
 export const BLOCK_CAPTION_BOX = {
-  top: ZONES.safeBottom - 20 - BLOCK_CAPTION_HEIGHT,
-  bottom: REELS_H - (ZONES.safeBottom - 20),
+  top: ZONES.safeBottom - 35 - BLOCK_CAPTION_HEIGHT,
+  bottom: REELS_H - (ZONES.safeBottom - 35),
 } as const;
 export const BLOCK_DESK_FRONT = 1374; // sama dengan DESK_FRONT di src/block-reels/World.tsx
 

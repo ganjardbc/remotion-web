@@ -1,5 +1,6 @@
 import type React from "react";
 import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { SAFE_RIGHT } from "../reelsLayout";
 import { useTheme } from "../themes";
 import type { CharacterId, DraftLine } from "./types";
 
@@ -28,7 +29,7 @@ const wordStarts = (line: CaptionLine, words: readonly string[]): readonly numbe
 // Mode `baris`: ucapan dipecah jadi baris pendek yang tampil satu per satu (maks `ROW_MAX` huruf per baris). Pecah di tanda baca
 // (koma, titik dua, titik, tanda tanya, seru), klausa pendek yang bersebelahan digabung selama muat, klausa yang terlalu panjang
 // dibagi rata menurut kata (tidak digabung lagi dengan klausa lain). Tiap baris tampil dari kata pertamanya diucapkan sampai baris berikutnya mulai.
-const ROW_MAX = 31;
+const ROW_MAX = 22;
 type Row = { readonly text: string; readonly first: number; readonly count: number };
 
 const splitRows = (words: readonly string[]): readonly Row[] => {
@@ -124,15 +125,15 @@ export const LineCaption: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 80,
-        right: 80,
+        left: SAFE_RIGHT,
+        right: SAFE_RIGHT,
         top: box.top,
         bottom: box.bottom,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: 18,
+        gap: 14,
         opacity,
       }}
     >
@@ -154,11 +155,11 @@ export const LineCaption: React.FC<{
         style={{
           textAlign: "center",
           textWrap: "balance",
-          whiteSpace: baris ? "nowrap" : undefined,
+          maxWidth: "100%",
           fontFamily: t.fonts.body,
           fontWeight: 700,
-          fontSize: 54,
-          lineHeight: 1.3,
+          fontSize: baris ? 48 : 52,
+          lineHeight: 1.28,
           color: white,
           textShadow: onLight ? "none" : "0 2px 12px rgba(0, 0, 0, 0.55)",
         }}
