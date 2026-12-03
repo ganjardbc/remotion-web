@@ -14,7 +14,7 @@ Konteks project untuk agent AI apa pun (Claude Code, Codex, Cursor, dll.). Baca 
 | Aturan konten Format A/B/C, brand, keputusan project, cara kerja, perintah | [CLAUDE.md](CLAUDE.md) |
 | Folder `src/videos/<Nama>/` Reels (nama, isi file, voiceover, alur kerja, daftar periksa) | [docs/struktur-video.md](docs/struktur-video.md) |
 | Reels dialog dan video dialog | [docs/dialog-reels.md](docs/dialog-reels.md) |
-| Reels block (diorama, shot kamera, tanpa footer) | [docs/block-reels.md](docs/block-reels.md) |
+| Reels block 3D (Three.js, tanpa footer) | `src/block-reels-3d/` (rujukan `src/videos/TigaDBlock`) |
 | Carousel (field, ukuran, warna, validator, render) | [docs/carousel.md](docs/carousel.md) |
 | Warna, huruf, gerak | `design-system/gh-design-system` (`readme.md`, `SKILL.md`), tema `src/themes/gh.ts` |
 | Karakter Ganjar, Robot, Claude Code | `src/assets/characters/README.md` |
