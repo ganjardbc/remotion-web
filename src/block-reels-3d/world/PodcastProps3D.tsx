@@ -121,7 +121,7 @@ const Tablet3D: React.FC<{ readonly pos: readonly [number, number, number]; read
     <group position={[0, 2.55, 0]} rotation={[-0.22, 0, 0]}>
       <Box size={[7.8, 4.6, 0.28]} pos={[0, 0, 0]} color="#121622" roughness={0.4} />
       {imageSrc ? <TabletImageScreen src={imageSrc} /> : <TabletDefaultScreen />}
-      <pointLight position={[0, 0, 3]} color={imageSrc ? "#ff7b29" : "#4d79ff"} intensity={28} distance={18} decay={2} />
+      <pointLight position={[0, 0, 3]} color="#6c7bff" intensity={28} distance={18} decay={2} />
     </group>
   </group>
 );
@@ -146,14 +146,38 @@ const Mug3D: React.FC<{ readonly pos: readonly [number, number, number] }> = ({ 
   </group>
 );
 
+// TV besar menempel di dinding belakang tepat di bawah papan "ON AIR" (`z = -29.5`, di depan PodcastFar `z = -32`).
+const WallTV3D: React.FC<{ readonly pos: readonly [number, number, number]; readonly imageSrc: string }> = ({ pos, imageSrc }) => {
+  const tex = useImageTexture(imageSrc);
+  return (
+    <group position={[pos[0], pos[1], pos[2]]}>
+      {/* Braket dinding */}
+      <Box size={[9.5, 4.5, 1.8]} pos={[0, 0, -1.2]} color="#0b0d14" cast={false} />
+      {/* Bingkai TV besar 16:9 */}
+      <Box size={[22.0, 12.7, 0.7]} pos={[0, 0, 0]} color="#10131d" roughness={0.45} cast={false} />
+      {/* Layar gambar sponsor */}
+      {tex ? (
+        <mesh position={[0, 0, 0.37]}>
+          <planeGeometry args={[21.0, 11.8]} />
+          <meshBasicMaterial map={tex} toneMapped={false} />
+        </mesh>
+      ) : null}
+      <pointLight position={[0, 0, 4]} color="#ff7b29" intensity={45} distance={28} decay={2} />
+    </group>
+  );
+};
+
 export const PodcastProps3D: React.FC = () => (
   <>
+    {/* TV besar di dinding belakang di bawah tulisan "ON AIR" */}
+    <WallTV3D pos={[wx(540), 33.8, -29.5]} imageSrc={staticFile("sajiin-sponsor.png")} />
+
     {/* Mic untuk pembicara di balik meja (Ganjar, kiri) dan tamu di atas meja (kanan). */}
     <Mic3D pos={[wx(355), DESK_H, 2.2]} rotY={2.55} height={6.6} reach={2.8} />
     <Mic3D pos={[wx(700), DESK_H, 9.6]} rotY={-1.95} height={2.5} reach={1.6} />
 
-    {/* Tablet sponsor di tengah meja */}
-    <Tablet3D pos={[wx(545), DESK_H, 10.6]} imageSrc={staticFile("sajiin-sponsor.png")} />
+    {/* Tablet di tengah meja */}
+    <Tablet3D pos={[wx(545), DESK_H, 10.6]} imageSrc={staticFile("gh-tablet.jpg")} />
 
     {/* Audio interface / tombol mic di sisi kiri meja. */}
     <group position={[wx(215), DESK_H, 11.4]} rotation={[0, 0.14, 0]}>
