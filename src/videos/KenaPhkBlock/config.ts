@@ -5,8 +5,10 @@ import manifest from "./voiceover.json";
 
 // Judul tampil di kartu atas hanya selama scene pertama. highlight = satu frasa di dalam judul yang diwarnai oranye.
 export const META: BlockMeta = {
-  title: "Pengalaman Paling Pahit Jadi Programmer",
-  highlight: "Paling Pahit",
+  // title: "Kena PHK Mendadak Di Senin Pagi!",
+  // highlight: "PHK Mendadak",
+  title: "Di-PHK Tiba-Tiba Setelah Kerja 2 Tahun!",
+  highlight: "PHK Tiba-Tiba",
 };
 
 // Voiceover per baris ucapan (id klip = id scene + nomor urut, mis. hook-01), suara per karakter dari src/dialog-reels/voices.json.
