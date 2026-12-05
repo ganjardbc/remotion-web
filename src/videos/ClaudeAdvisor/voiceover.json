@@ -1,0 +1,44 @@
+{
+  "lines": {
+    "cara": {
+      "hash": "5e60aec33dbc",
+      "file": "voiceover/cara.mp3",
+      "duration": 9
+    },
+    "closing": {
+      "hash": "a0a1cbb36859",
+      "file": "voiceover/closing.mp3",
+      "duration": 6.8
+    },
+    "cta": {
+      "hash": "9ed119d7cc83",
+      "file": "voiceover/cta.mp3",
+      "duration": 5.27
+    },
+    "hook": {
+      "hash": "40381b5d76db",
+      "file": "voiceover/hook.mp3",
+      "duration": 4.81
+    },
+    "pasangan": {
+      "hash": "2325d15d713c",
+      "file": "voiceover/pasangan.mp3",
+      "duration": 7.41
+    },
+    "relate": {
+      "hash": "d35a92ac87df",
+      "file": "voiceover/relate.mp3",
+      "duration": 7.58
+    },
+    "shift": {
+      "hash": "94f98ad31678",
+      "file": "voiceover/shift.mp3",
+      "duration": 6.42
+    },
+    "urgency": {
+      "hash": "18d8142b4fcd",
+      "file": "voiceover/urgency.mp3",
+      "duration": 6.7
+    }
+  }
+}
