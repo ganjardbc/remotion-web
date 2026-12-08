@@ -16,8 +16,10 @@ export const GANJAR_BLOCK_EXPRESSIONS = Object.keys(EXPRESSIONS) as readonly Gan
 
 // Kepala diperkecil dari pangkal leher supaya selebar badan (kepala 10 U, badan 9 U): 0,8 = kepala 8 x 7,2 x 7,2 U.
 export const HEAD_SCALE = 0.9;
+// Tinggi leher yang terlihat; kubusnya dilebihkan sedikit ke dalam kepala supaya tidak bercelah saat mengangguk.
+export const NECK_H = 0.4;
 // Kedalaman kepala (depan ke belakang) dipendekkan dari 9 U; rambut 0,6 U lebih dalam.
-export const HEAD_DEPTH = 7;
+export const HEAD_DEPTH = 5.5;
 // Lengan dikecilkan dari 3,6 x 10 x 3,6 U; bahu (ARM_X) ikut merapat ke badan 9 U.
 export const ARM_W = 3;
 export const ARM_LEN = 10;
@@ -243,6 +245,14 @@ export const HAIR_FACES: Faces = {
   top: hairTop,
 };
 
+const neckSide: Paint = (w, h) => (
+  <>
+    <rect width={w} height={h} fill={C.skin} />
+    <rect width={w} height={h} fill={C.skinShade} opacity={0.35} />
+  </>
+);
+export const NECK: Faces = { front: neckSide, back: neckSide, left: neckSide, right: neckSide };
+
 export const TORSO: Faces = { front: torsoFront, back: torsoBack, left: shirtBase, right: shirtBase, top: shirtTopFlat, bottom: pantsTop };
 export const ARM: Faces = { front: armSide, back: armSide, left: armSide, right: armSide, top: shirtTopFlat, bottom: skinBottom };
 export const LEG: Faces = { front: legFront, back: legBase, left: legSide, right: flip(legSide), top: pantsTop, bottom: soleBottom };
@@ -329,7 +339,9 @@ export const GanjarBlock: React.FC<GanjarBlockProps> = ({
           <Joint transform={`rotateX(${pose.lean}deg) rotateZ(${pose.tilt}deg)`}>
           <Cube w={9} h={10} d={5} u={u} faces={TORSO} transform={`translateY(${-5 * u}px)`} />
 
-          <Joint transform={`translateY(${-10 * u}px) rotateY(${headTurn + pose.headYaw}deg) rotateX(${nod + pose.nod}deg) rotateZ(${pose.headTilt}deg) scale(${HEAD_SCALE})`}>
+          <Cube w={2} h={NECK_H + 0.6} d={1.8} u={u} faces={NECK} transform={`translateY(${(-10 - (NECK_H + 0.6) / 2) * u}px)`} />
+
+          <Joint transform={`translateY(${(-10 - NECK_H) * u}px) rotateY(${headTurn + pose.headYaw}deg) rotateX(${nod + pose.nod}deg) rotateZ(${pose.headTilt}deg) scale(${HEAD_SCALE})`}>
             <Cube w={10} h={9} d={HEAD_DEPTH} u={u} faces={headFaces(expression, mods)} transform={`translateY(${-4.5 * u}px)`} />
             <Cube w={10.6} h={5} d={HEAD_DEPTH + 0.6} u={u} faces={HAIR_FACES} transform={`translateY(${-6.9 * u}px)`} />
           </Joint>

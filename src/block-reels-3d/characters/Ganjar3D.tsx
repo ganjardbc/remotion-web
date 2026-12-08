@@ -23,7 +23,8 @@ export const Ganjar3D: React.FC<ActorPose & { readonly scale: number }> = ({ t, 
       <Xf ops={[T(0, -11 + bob - pose.lift, 0), RY(yaw)]}>
         <Xf ops={[RX(pose.lean), RZ(pose.tilt)]}>
           <Cube3D id="gj-torso" w={9} h={10} d={5} faces={G.TORSO} ops={[T(0, -5, 0)]} />
-          <Xf ops={[T(0, -10, 0), RY(headTurn + pose.headYaw), RX(nod + pose.nod), RZ(pose.headTilt), S(G.HEAD_SCALE)]}>
+          <Cube3D id="gj-neck" w={2} h={G.NECK_H + 0.6} d={1.8} faces={G.NECK} ops={[T(0, -10 - (G.NECK_H + 0.6) / 2, 0)]} />
+          <Xf ops={[T(0, -10 - G.NECK_H, 0), RY(headTurn + pose.headYaw), RX(nod + pose.nod), RZ(pose.headTilt), S(G.HEAD_SCALE)]}>
             <Cube3D id="gj-head" w={10} h={9} d={G.HEAD_DEPTH} faces={faces} ops={[T(0, -4.5, 0)]} variants={{ front: variant }} />
             <Cube3D id="gj-hair" w={10.6} h={5} d={G.HEAD_DEPTH + 0.6} faces={G.HAIR_FACES} ops={[T(0, -6.9, 0)]} />
             {headphones ? <Headphones3D w={10.6} topY={-9.5} earY={-4.6} earSize={3.4} /> : null}
