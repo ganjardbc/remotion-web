@@ -21,7 +21,39 @@ type BundlerRequire = { context(directory: string, recursive: boolean, filter: R
 // Nama berkas harus sama dengan nama folder (\1), jadi berkas lain di folder video tidak ikut terbaca.
 const context = (require as unknown as BundlerRequire).context("./videos", true, /^\.\/([^/]+)\/\1(Video|Carousel)\.tsx$/);
 
+// Video lama atau yang sudah di-upload: tidak didaftarkan di Studio. Hapus namanya dari sini untuk melihat atau merender lagi.
+const HIDDEN: ReadonlySet<string> = new Set([
+  "AiBukanGoogleBlock",
+  "AiNativeSdlc",
+  "AsistenSetuju",
+  "BilangSelesai",
+  "ClaudeMem",
+  "ClaudeSetup",
+  "CodeGraph",
+  "DioramaDemo",
+  "Haiku55",
+  "HalusinasiBlock",
+  "Humanizer",
+  "HyperFrames",
+  "JagoDikit",
+  "JuniorHilang",
+  "MejaPenuhBlock",
+  "ModelMurah",
+  "ModelTeam",
+  "Ponytail",
+  "PromptBukanMantraBlock",
+  "PromptPanjang",
+  "RemotionIntro",
+  "ReviewKodeAI",
+  "SeleraDesain",
+  "SpecKit",
+  "TokenHabis",
+  "TokenSatuanBlock",
+  "VueTutorial",
+]);
+
 const found = context.keys().flatMap((key) => {
+  if (HIDDEN.has(key.split("/")[1])) return [];
   const mod = context(key) as { readonly COMPOSITION?: VideoComposition };
   return mod.COMPOSITION ? [mod.COMPOSITION] : [];
 });
