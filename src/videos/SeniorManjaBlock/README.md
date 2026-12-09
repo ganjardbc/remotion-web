@@ -8,7 +8,7 @@
 
 ## Voiceover
 
-Belum digenerate (`voiceover.json` kosong). Generate dengan konfirmasi kredit: `node scripts/vo-generate.mjs --video SeniorManjaBlock`.
+Sudah digenerate (8 klip, `voiceover.json`). Ejaan TTS "AI" ditulis "Ei Ai"; dua baris sulit dibaca model dan dikunci: shift-01 "dan si Ei-Ai lagi buntu" (tanpa "si", suara jadi "e-ei-ai") dan jawab-01 "Ey Ay-nya". Ubah teks TTS = klip di-generate ulang (`node scripts/vo-generate.mjs --video SeniorManjaBlock --only <id>`).
 
 ```bash
 npx remotion still src/index.ts SeniorManjaBlock-Reels out/still/SeniorManjaBlock.png --frame=30

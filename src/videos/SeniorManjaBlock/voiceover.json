@@ -21,9 +21,9 @@
       "duration": 2.67
     },
     "jawab-01": {
-      "hash": "2ba0bc42992a",
+      "hash": "af335bf65888",
       "file": "voiceover/jawab-01.mp3",
-      "duration": 2.29
+      "duration": 2.42
     },
     "jawab-02": {
       "hash": "e8badbe3f5a6",
@@ -36,9 +36,9 @@
       "duration": 8.37
     },
     "shift-01": {
-      "hash": "3c44f12cafe2",
+      "hash": "afb26d84710e",
       "file": "voiceover/shift-01.mp3",
-      "duration": 8.75
+      "duration": 8.79
     }
   }
 }
