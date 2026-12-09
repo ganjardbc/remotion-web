@@ -9,7 +9,7 @@
 
 ## Voiceover
 
-Sudah dibuat: 8 klip, suara Nilasari (`NPDHDOOQCSyifTJZOe6J`), model `eleven_v4`, video sekitar 59 dtk. Waktu kata (`WORDS`) diukur dengan `vo-words`. Dengarkan syarat ("Claude" bisa terdengar "cloud") dan install ("wheresryan22"). Olah ulang satu scene: `node scripts/vo-generate.mjs --video Anatomy --only <id>`, lalu `node scripts/vo-words.mjs --video Anatomy --only <id>`.
+Sudah dibuat: 8 klip, suara Nilasari (`NPDHDOOQCSyifTJZOe6J`), model `eleven_v4`, video sekitar 55 dtk. Waktu kata (`WORDS`) diukur dengan `vo-words`. Dengarkan syarat sebelum upload ("Claude" pernah terdengar "cloud"; TTS-nya ditulis "Klood"). Olah ulang satu scene: `node scripts/vo-generate.mjs --video Anatomy --only <id>`, lalu `node scripts/vo-words.mjs --video Anatomy --only <id>`.
 
 ```bash
 npx remotion render src/index.ts Anatomy-Reels out/Anatomy-Reels.mp4
@@ -17,6 +17,6 @@ npx remotion render src/index.ts Anatomy-Reels out/Anatomy-Reels.mp4
 
 ## Caption
 
-Anatomy, skill dari Ryan (wheresryan22), mengubah ide teknis jadi figur isometrik yang bisa dimainkan. Pasang: npx skills add wheresryan22/anatomy -g -a claude-code, lalu ketik /anatomy dan tambahkan interactive. Perlu Node 22.20+ untuk CLI-nya. Sumber dan gambar: github.com/wheresryan22/anatomy
+Anatomy, skill dari Ryan (wheresryan22), mengubah ide teknis jadi figur isometrik yang bisa dimainkan. Pasang: npx skills add wheresryan22/anatomy -g, pilih Claude Code, lalu ketik /anatomy dan tambahkan interactive. Perlu Node 22.20+ untuk CLI-nya. Sumber dan gambar: github.com/wheresryan22/anatomy
 
 `#DeveloperIndonesia #AIForDeveloper #CareerDeveloper #ProgrammerIndonesia #TechMindset`

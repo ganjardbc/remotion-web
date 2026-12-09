@@ -19,13 +19,13 @@ export const SCENE_IDS = ["hook", "konteks", "syarat", "install", "pakai", "mode
 export type SceneId = (typeof SCENE_IDS)[number];
 
 export const SPOKEN: Readonly<Record<SceneId, string>> = {
-  hook: "Ryan merilis Anatomi, skill yang mengubah ide teknis jadi mesin isometrik yang bisa kamu mainkan.",
+  hook: "Penjelasanmu masih kotak dan panah? Skill Anatomi dari Ryan mengubahnya jadi mesin yang bisa kamu mainkan.",
   konteks: "Ceritakan idenya, lalu Claude menyusun tiap bagiannya jadi gambar es vi ji berbayang yang mengikuti kursor.",
   syarat: "Siapkan Claude Code dan Node dua puluh dua titik dua puluh ke atas supaya pemasangannya lancar.",
-  install: "Di terminal, jalankan en pi eks skills add wers raian dua dua garis miring anatomi, lalu pilih Claude Code.",
-  pakai: "Ketik garis miring anatomi, jelaskan idenya, dan tambahkan kata interactive di belakangnya.",
+  install: "Di terminal, jalankan perintah di layar ini, lalu pilih Claude Code.",
+  pakai: "Ketik slash anatomi, jelaskan idenya, dan tambahkan kata interactive di belakangnya.",
   mode: "Kalau butuh lebih, minta efek web ji el untuk api dan air, atau mode three D yang masih beta.",
-  hasil: "Prosesnya lama karena tiap sambungan diperiksa, tapi hasilnya file milikmu yang bisa dipasang di dokumentasi.",
+  hasil: "Prosesnya memang lama, tapi hasilnya penjelasan yang bisa dimainkan, dan file-nya milikmu.",
   cta: "Follow kalau mau lihat skill Ei Ai lain yang bikin dokumentasi hidup.",
 };
 
@@ -36,18 +36,18 @@ export const SPOKEN: Readonly<Record<SceneId, string>> = {
 export const VO_SETTINGS = { model: "eleven_v4", speed: null } as const;
 const VO_TAGS: Readonly<Partial<Record<string, string>>> = { hook: "[intrigued]", konteks: "[calm]", syarat: "[calm]", install: "[calm]", pakai: "[friendly]", mode: "[curious]", hasil: "[thoughtful]", cta: "[friendly]" };
 // "Claude" terbaca "cloud", jadi hanya teks TTS yang memakai ejaan fonetis ("Klod"); subtitle tetap dari SPOKEN.
-export const VO_TEXT: Readonly<Record<SceneId, string>> = Object.fromEntries(SCENE_IDS.map((id) => [id, `${VO_TAGS[id] ?? "[confident]"} ${SPOKEN[id].replace("Claude Code", "Klod Kod").replace("Claude", "Klod")}`])) as Record<SceneId, string>;
+export const VO_TEXT: Readonly<Record<SceneId, string>> = Object.fromEntries(SCENE_IDS.map((id) => [id, `${VO_TAGS[id] ?? "[confident]"} ${SPOKEN[id].replace("Claude Code", id === "syarat" ? "Klood Kod" : "Klod Kod").replace("Claude ", "Klod ")}`])) as Record<SceneId, string>;
 
 // Waktu tiap kata SPOKEN (detik sejak klip suara mulai) untuk subtitle `SubtitleBand`. Kosong = pakai estimateWords() di bawah;
 // diisi dari audio asli oleh `node scripts/vo-words.mjs --video Anatomy` setelah voiceover jadi.
 export const WORDS: Readonly<Record<SceneId, readonly (readonly [string, number])[]>> = {
-  hook: [["Ryan", 0.18], ["merilis", 0.56], ["Anatomi,", 1], ["skill", 2.12], ["yang", 2.46], ["mengubah", 2.58], ["ide", 3], ["teknis", 3.26], ["jadi", 3.82], ["mesin", 4.06], ["isometrik", 4.36], ["yang", 5.08], ["bisa", 5.32], ["kamu", 5.68], ["mainkan.", 5.94]],
+  hook: [["Penjelasanmu", 0.06], ["masih", 0.88], ["kotak", 1.2], ["dan", 1.52], ["panah?", 1.76], ["Skill", 2.8], ["Anatomi", 3.08], ["dari", 3.54], ["Ryan", 3.82], ["mengubahnya", 4.28], ["jadi", 4.88], ["mesin", 5.14], ["yang", 5.56], ["bisa", 5.8], ["kamu", 6.14], ["mainkan.", 6.4]],
   konteks: [["Ceritakan", 0.08], ["idenya,", 0.68], ["lalu", 1.7], ["Claude", 2.48], ["menyusun", 2.76], ["tiap", 3.28], ["bagiannya", 3.5], ["jadi", 4.3], ["gambar", 4.58], ["es", 5.08], ["vi", 5.25], ["ji", 5.41], ["berbayang", 5.58], ["yang", 6.34], ["mengikuti", 6.5], ["kursor.", 7.04]],
-  syarat: [["Siapkan", 0.14], ["Claude", 0.64], ["Code", 0.98], ["dan", 1.34], ["Node", 1.58], ["dua", 2.02], ["puluh", 2.21], ["dua", 2.53], ["titik", 2.73], ["dua", 3.05], ["puluh", 3.24], ["ke", 3.56], ["atas", 3.74], ["supaya", 4.46], ["pemasangannya", 4.94], ["lancar.", 5.62]],
-  install: [["Di", 0.08], ["terminal,", 0.22], ["jalankan", 1.26], ["en", 1.86], ["pi", 2.03], ["eks", 2.2], ["skills", 2.46], ["add", 2.94], ["wers", 3.24], ["raian", 3.64], ["dua", 4.14], ["dua", 4.43], ["garis", 4.73], ["miring", 5.23], ["anatomi,", 5.83], ["lalu", 6.53], ["pilih", 6.93], ["Claude", 7.42], ["Code.", 8.02]],
-  pakai: [["Ketik", 0.06], ["garis", 0.44], ["miring", 0.78], ["anatomi,", 1.12], ["jelaskan", 2.24], ["idenya,", 2.74], ["dan", 3.5], ["tambahkan", 3.72], ["kata", 4.26], ["interactive", 4.62], ["di", 5.5], ["belakangnya.", 5.6]],
+  syarat: [["Siapkan", 0.12], ["Claude", 0.62], ["Code", 0.96], ["dan", 1.34], ["Node", 1.58], ["dua", 1.88], ["puluh", 2.08], ["dua", 2.41], ["titik", 2.61], ["dua", 2.95], ["puluh", 3.15], ["ke", 3.48], ["atas", 3.66], ["supaya", 4.36], ["pemasangannya", 4.78], ["lancar.", 5.46]],
+  install: [["Di", 0.1], ["terminal,", 0.22], ["jalankan", 1.28], ["perintah", 1.84], ["di", 2.3], ["layar", 2.42], ["ini,", 2.76], ["lalu", 3.48], ["pilih", 4.12], ["Claude", 4.58], ["Code.", 4.9]],
+  pakai: [["Ketik", 0.06], ["slash", 0.5], ["anatomi,", 0.98], ["jelaskan", 1.98], ["idenya,", 2.48], ["dan", 3.44], ["tambahkan", 3.64], ["kata", 4.16], ["interactive", 4.56], ["di", 5.42], ["belakangnya.", 5.54]],
   mode: [["Kalau", 0.08], ["butuh", 0.34], ["lebih,", 0.64], ["minta", 1.46], ["efek", 1.76], ["web", 2.06], ["ji", 2.39], ["el", 2.6], ["untuk", 2.82], ["api", 3.12], ["dan", 3.34], ["air,", 3.62], ["atau", 4.38], ["mode", 4.88], ["three", 5.18], ["D", 5.53], ["yang", 5.6], ["masih", 5.72], ["beta.", 6]],
-  hasil: [["Prosesnya", 0.08], ["lama", 0.74], ["karena", 1.6], ["tiap", 1.96], ["sambungan", 2.18], ["diperiksa,", 2.64], ["tapi", 3.88], ["hasilnya", 4.5], ["file", 5.32], ["milikmu", 5.58], ["yang", 6.04], ["bisa", 6.22], ["dipasang", 6.46], ["di", 6.88], ["dokumentasi.", 6.98]],
+  hasil: [["Prosesnya", 0.08], ["memang", 0.88], ["lama,", 1.22], ["tapi", 2.26], ["hasilnya", 2.76], ["penjelasan", 3.52], ["yang", 4.08], ["bisa", 4.2], ["dimainkan,", 4.42], ["dan", 5.54], ["file-nya", 5.8], ["milikmu.", 6.44]],
   cta: [["Follow", 0.12], ["kalau", 0.68], ["mau", 0.96], ["lihat", 1.14], ["skill", 1.42], ["Ei", 1.59], ["Ai", 1.76], ["lain", 2.12], ["yang", 2.6], ["bikin", 2.76], ["dokumentasi", 3.04], ["hidup.", 3.66]],
 };
 
@@ -82,10 +82,8 @@ export const SUBTITLE_Y: readonly number[] = SCENE_IDS.map(() => NARRATOR_MODES.
 // (urutan kata fonetis huruf kecil -> pengganti). Kosong bila tidak ada singkatan fonetis.
 // Urutan penting: aturan panjang dulu (aturan pertama yang cocok dipakai).
 export const DISPLAY_FIXES: readonly DisplayFix[] = [
-  { match: ["wers", "raian", "dua", "dua", "garis", "miring", "anatomi"], to: "wheresryan22/anatomy" },
   { match: ["node", "dua", "puluh", "dua", "titik", "dua", "puluh"], to: "Node 22.20" },
-  { match: ["garis", "miring", "anatomi"], to: "/anatomy" },
-  { match: ["en", "pi", "eks"], to: "npx" },
+  { match: ["slash", "anatomi"], to: "/anatomy" },
   { match: ["es", "vi", "ji"], to: "SVG" },
   { match: ["web", "ji", "el"], to: "WebGL" },
   { match: ["three", "d"], to: "3D" },
@@ -93,7 +91,7 @@ export const DISPLAY_FIXES: readonly DisplayFix[] = [
   { match: ["anatomi"], to: "Anatomy" },
 ];
 
-export const CAPTION = "Anatomy, skill dari Ryan (wheresryan22), mengubah ide teknis jadi figur isometrik yang bisa dimainkan. Pasang: npx skills add wheresryan22/anatomy -g -a claude-code, lalu ketik /anatomy dan tambahkan interactive. Perlu Node 22.20+ untuk CLI-nya. Sumber dan gambar: github.com/wheresryan22/anatomy";
+export const CAPTION = "Anatomy, skill dari Ryan (wheresryan22), mengubah ide teknis jadi figur isometrik yang bisa dimainkan. Pasang: npx skills add wheresryan22/anatomy -g, pilih Claude Code, lalu ketik /anatomy dan tambahkan interactive. Perlu Node 22.20+ untuk CLI-nya. Sumber dan gambar: github.com/wheresryan22/anatomy";
 export const HASHTAGS = ["#DeveloperIndonesia", "#AIForDeveloper", "#CareerDeveloper", "#ProgrammerIndonesia", "#TechMindset"] as const;
 
 const entries = (manifest as { lines: Record<string, { duration: number }> }).lines;

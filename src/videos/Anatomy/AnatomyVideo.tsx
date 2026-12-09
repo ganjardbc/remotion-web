@@ -78,7 +78,7 @@ const MOVES: Readonly<Record<SceneId, readonly (readonly [number, GestureKey["ge
   install: [[at("install", "jalankan"), "mengetik"], [at("install", "pilih"), "sorak"]],
   pakai: [[at("pakai", "Ketik"), "tunjuk"]],
   mode: [],
-  hasil: [[at("hasil", "tiap"), "mikir"], [at("hasil", "file"), "tunjuk"]],
+  hasil: [[at("hasil", "lama"), "mikir"], [at("hasil", "file"), "tunjuk"]],
   cta: [[at("cta", "Follow"), "lambai"]],
 };
 const MOVE_KEYS: readonly GestureKey[] = SCENE_IDS.flatMap((id, i) => MOVES[id].map(([t, gesture]) => ({ at: sec(SCENE_START[i] + LEAD) + t, gesture })));

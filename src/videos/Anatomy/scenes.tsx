@@ -1,4 +1,6 @@
 import type React from "react";
+import { Icon } from "../../icons";
+import { useTheme } from "../../themes";
 import { Accent, Assembly, Caliper, Chip, cue, DrawingSheet, Drawers, FollowPill, Frame, Headline, Inspect, SheetFan, TitleBlock, useCue, WorkOrder } from "./parts";
 
 // Cue ditulis sebagai frasa dari SPOKEN (config.ts): `cue(when("frasa"))`.
@@ -12,8 +14,8 @@ export const HookScene: React.FC = () => {
       <Headline delay={cue(0)} size={80}>
         Ide Jadi <Accent>Mesin</Accent> Interaktif
       </Headline>
-      <DrawingSheet delay={cue(0)} zoomAt={cue(when("mainkan") - 0.4)} />
-      <Chip delay={cue(when("skill"))} name="Sumber">
+      <DrawingSheet delay={cue(0)} zoomAt={cue(when("mengubahnya"))} />
+      <Chip delay={cue(when("Skill"))} name="Sumber">
         <span style={{ fontSize: 32 }}>wheresryan22/anatomy</span>
       </Chip>
     </Frame>
@@ -27,19 +29,20 @@ export const KonteksScene: React.FC = () => {
       <Headline delay={cue(0)} size={72}>
         Dirakit Bagian Demi Bagian
       </Headline>
-      <Assembly ats={[cue(when("lalu")), cue(when("menyusun")), cue(when("tiap")), cue(when("berbayang"))]} />
+      <Assembly ats={[cue(0), cue(when("idenya")), cue(when("menyusun")), cue(when("berbayang"))]} />
     </Frame>
   );
 };
 
 export const SyaratScene: React.FC = () => {
   const { when } = useCue("syarat");
+  const t = useTheme();
   return (
     <Frame id="syarat">
       <Headline delay={cue(0)} size={88}>
         Ukur Alatmu Dulu
       </Headline>
-      <Caliper delay={cue(0.2)} closeAt={cue(when("Claude"))} label="Claude Code" value="ada" />
+      <Caliper delay={cue(0.2)} closeAt={cue(when("Claude"))} label="Claude Code" value={<Icon name="circleCheck" size={56} color={t.colors.groundText} />} />
       <Caliper delay={cue(when("Node") - 0.3)} closeAt={cue(when("Node"))} label="Node" value="22.20+" hot />
     </Frame>
   );
@@ -81,7 +84,7 @@ export const ModeScene: React.FC = () => {
   return (
     <Frame id="mode">
       <Headline delay={cue(0)} size={88}>
-        Tiga Laci Efek
+        Tiga Cara Menggambar
       </Headline>
       <Drawers
         drawers={[
@@ -99,9 +102,9 @@ export const HasilScene: React.FC = () => {
   return (
     <Frame id="hasil">
       <Headline delay={cue(0)} size={64}>
-        Lama, Tapi Diperiksa
+        Penjelasan Yang Bisa Dimainkan
       </Headline>
-      <Inspect delay={cue(0.2)} start={cue(when("tiap"))} fileAt={cue(when("file"))} />
+      <Inspect delay={cue(0.2)} start={cue(when("lama"))} fileAt={cue(when("file"))} />
     </Frame>
   );
 };

@@ -6,19 +6,19 @@
       "duration": 4.23
     },
     "hasil": {
-      "hash": "05601e36e41d",
+      "hash": "5297b2c22497",
       "file": "voiceover/hasil.mp3",
-      "duration": 7.86
+      "duration": 7.03
     },
     "hook": {
-      "hash": "e7c8edbde683",
+      "hash": "d8828c455525",
       "file": "voiceover/hook.mp3",
-      "duration": 6.6
+      "duration": 7.03
     },
     "install": {
-      "hash": "5c38154b37e2",
+      "hash": "5ffb8e8931af",
       "file": "voiceover/install.mp3",
-      "duration": 8.49
+      "duration": 5.28
     },
     "konteks": {
       "hash": "bb48e02f44d3",
@@ -31,14 +31,14 @@
       "duration": 6.55
     },
     "pakai": {
-      "hash": "d54a26a67d18",
+      "hash": "38fd75e263a2",
       "file": "voiceover/pakai.mp3",
-      "duration": 6.32
+      "duration": 6.23
     },
     "syarat": {
-      "hash": "917b5abaa5f0",
+      "hash": "70c6af79eea5",
       "file": "voiceover/syarat.mp3",
-      "duration": 6.27
+      "duration": 6.13
     }
   }
 }

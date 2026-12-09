@@ -157,12 +157,15 @@ const ramp = (frame: number, start: number, dur: number): number => interpolate(
 // Contoh dial-indicator dari repo Anatomy (900 x 674).
 const FIGURE = "anatomy/dial-indicator.webp";
 
+// Garis figur aslinya pucat; dipertegas supaya terbaca di layar ponsel.
+const LINE_BOOST = "brightness(0.82) contrast(1.6)";
+
 // Potongan gambar: titik (ox, oy) dalam persen tetap di tempatnya saat diperbesar `zoom` kali.
 const Crop: React.FC<{ readonly zoom?: number; readonly ox?: number; readonly oy?: number; readonly height: number }> = ({ zoom = 1, ox = 50, oy = 50, height }) => {
   const t = useTheme();
   return (
     <div style={{ height, overflow: "hidden", backgroundColor: t.colors.onPrimary }}>
-      <Img src={staticFile(FIGURE)} style={{ width: "100%", height: "100%", objectFit: "contain", transformOrigin: `${ox}% ${oy}%`, scale: String(zoom) }} />
+      <Img src={staticFile(FIGURE)} style={{ width: "100%", height: "100%", objectFit: "contain", filter: LINE_BOOST, transformOrigin: `${ox}% ${oy}%`, scale: String(zoom) }} />
     </div>
   );
 };
@@ -216,7 +219,7 @@ export const Assembly: React.FC<{ readonly ats: readonly number[] }> = ({ ats })
 };
 
 // Jangka sorong: rahang geser menutup ke benda, lalu hasil ukurnya tampil.
-export const Caliper: React.FC<{ readonly delay: number; readonly closeAt: number; readonly label: string; readonly value: string; readonly hot?: boolean }> = ({ delay, closeAt, label, value, hot }) => {
+export const Caliper: React.FC<{ readonly delay: number; readonly closeAt: number; readonly label: string; readonly value: React.ReactNode; readonly hot?: boolean }> = ({ delay, closeAt, label, value, hot }) => {
   const t = useTheme();
   const frame = useCurrentFrame();
   const k = ramp(frame, closeAt, 18);
@@ -224,7 +227,7 @@ export const Caliper: React.FC<{ readonly delay: number; readonly closeAt: numbe
   return (
     <Enter name={label} delay={delay} x={-60} y={0}>
       <div style={{ position: "relative", height: 150 }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 36, borderRadius: 6, background: `repeating-linear-gradient(90deg, ${t.code.bg} 0 3px, transparent 3px 20px), ${t.code.text}` }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 36, borderRadius: 6, background: `repeating-linear-gradient(90deg, transparent 0 46px, ${t.code.bg} 46px 49px) 0 0 / 100% 55% no-repeat, ${t.code.text}` }} />
         <div style={{ ...jaw, left: 0 }} />
         <div style={{ position: "absolute", left: 22, top: 56, width: 470, height: 94, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: t.code.raised, border: `2px solid ${t.code.line}`, fontFamily: t.fonts.heading, fontWeight: 800, fontSize: 40, color: t.code.text }}>{label}</div>
         <div style={{ ...jaw, left: 494 + (1 - k) * 90 }} />
@@ -285,7 +288,7 @@ export const Drawers: React.FC<{ readonly drawers: readonly (readonly [string, s
       {drawers.map(([name, desc, at], i) => {
         const k = ramp(frame, at, 14);
         return (
-          <div key={name} style={{ display: "flex", alignItems: "center", gap: 24, padding: "24px 28px", borderRadius: t.radius.card, backgroundColor: t.code.raised, border: `5px solid ${i === active ? t.colors.accent : t.code.line}`, translate: `${k * 26}px 0` }}>
+          <div key={name} style={{ display: "flex", alignItems: "center", gap: 24, padding: "24px 28px", borderRadius: t.radius.card, backgroundColor: t.code.raised, border: `5px solid ${i === active ? t.colors.accent : t.code.line}`, translate: `${k * 10}px 0` }}>
             <div style={{ width: 70, height: 14, borderRadius: 7, backgroundColor: t.code.text }} />
             <div style={{ fontFamily: t.fonts.heading, fontWeight: 800, fontSize: 46, color: t.code.text, width: 220 }}>{name}</div>
             <div style={{ flex: 1, fontFamily: t.fonts.body, fontWeight: 500, fontSize: 30, color: t.code.muted, opacity: k }}>{desc}</div>
@@ -300,9 +303,9 @@ export const Drawers: React.FC<{ readonly drawers: readonly (readonly [string, s
 export const Inspect: React.FC<{ readonly delay: number; readonly start: number; readonly fileAt: number }> = ({ delay, start, fileAt }) => {
   const t = useTheme();
   const frame = useCurrentFrame();
-  // Titik sambungan pada figur (persen): klem tiang, jarum, balok ukur, mistar.
-  const xs = [35.5, 58, 58, 30];
-  const ys = [23, 43, 61, 60];
+  // Titik sambungan pada figur (persen): klem tiang, mistar, balok ukur, lalu berhenti di jarum.
+  const xs = [35.5, 30, 58, 58];
+  const ys = [23, 60, 61, 43];
   const times = xs.map((_, i) => start + i * 24);
   const x = interpolate(frame, times, xs, { ...clamp, easing: EASE });
   const y = interpolate(frame, times, ys, { ...clamp, easing: EASE });
@@ -315,9 +318,9 @@ export const Inspect: React.FC<{ readonly delay: number; readonly start: number;
   return (
     <>
       <Enter name="Figur" delay={delay} y={50} style={{ alignSelf: "center", position: "relative", width: W_FIG, height: H_FIG, backgroundColor: t.colors.onPrimary, borderRadius: t.radius.card }}>
-        <Img src={staticFile(FIGURE)} style={{ width: W_FIG, height: H_FIG, borderRadius: t.radius.card }} />
+        <Img src={staticFile(FIGURE)} style={{ width: W_FIG, height: H_FIG, borderRadius: t.radius.card, filter: LINE_BOOST }} />
         <div style={{ position: "absolute", left: (x / 100) * W_FIG - R, top: (y / 100) * H_FIG - R, width: R * 2, height: R * 2, borderRadius: 999, border: `9px solid ${t.colors.accent}`, boxSizing: "border-box", overflow: "hidden", backgroundColor: t.colors.onPrimary, boxShadow: t.shadows.lift }}>
-          <Img src={staticFile(FIGURE)} style={{ position: "absolute", width: W_FIG * Z, height: H_FIG * Z, maxWidth: "none", left: R - 9 - (x / 100) * W_FIG * Z, top: R - 9 - (y / 100) * H_FIG * Z }} />
+          <Img src={staticFile(FIGURE)} style={{ position: "absolute", width: W_FIG * Z, height: H_FIG * Z, maxWidth: "none", filter: LINE_BOOST, left: R - 9 - (x / 100) * W_FIG * Z, top: R - 9 - (y / 100) * H_FIG * Z }} />
         </div>
       </Enter>
       <div style={{ alignSelf: "center", display: "flex", alignItems: "center", gap: 14, padding: "14px 28px", borderRadius: 999, backgroundColor: t.colors.groundChipBg, color: t.colors.groundChipText, fontFamily: t.fonts.mono, fontWeight: 700, fontSize: 34, opacity: k, translate: `0 ${(1 - k) * -40}px` }}>
@@ -333,11 +336,11 @@ export const SheetFan: React.FC<{ readonly start: number }> = ({ start }) => {
   const frame = useCurrentFrame();
   // [perbesaran, titik x, titik y]; lembar tengah = figur utuh.
   const sheets: readonly (readonly [number, number, number])[] = [
-    [2.6, 36, 28],
-    [3, 58, 43],
-    [1.55, 50, 48],
-    [3, 58, 62],
-    [2.4, 30, 62],
+    [3.4, 36, 24],
+    [4, 58, 43],
+    [1.9, 54, 46],
+    [4, 58, 61],
+    [3.4, 33, 46],
   ];
   const mid = (sheets.length - 1) / 2;
   return (
@@ -347,7 +350,8 @@ export const SheetFan: React.FC<{ readonly start: number }> = ({ start }) => {
         const k = ramp(frame, start + (mid - Math.abs(side)) * 3, 22);
         return (
           <div key={i} style={{ position: "absolute", left: "50%", top: 24, width: 300, marginLeft: -150, overflow: "hidden", borderRadius: t.radius.card, border: `5px solid ${t.code.line}`, boxShadow: t.shadows.lift, zIndex: 10 - Math.abs(side) * 2, opacity: k, translate: `${side * 120 * k}px ${Math.abs(side) * 22 * k + Math.sin(frame / 22 + i) * 5}px`, rotate: `${side * 7 * k}deg`, scale: String(1 - Math.abs(side) * 0.07) }}>
-            <Crop height={220} zoom={zoom} ox={ox} oy={oy} />
+            <Crop height={200} zoom={zoom} ox={ox} oy={oy} />
+            <div style={{ padding: "6px 12px", backgroundColor: t.code.raised, fontFamily: t.fonts.mono, fontWeight: 700, fontSize: 24, color: t.code.text, textAlign: side > 0 ? "right" : "left" }}>Fig {i + 1}</div>
           </div>
         );
       })}
