@@ -1,49 +1,44 @@
 {
   "lines": {
-    "closing": {
-      "hash": "e1f8155ab955",
-      "file": "voiceover/closing.mp3",
-      "duration": 5.41
-    },
     "cta": {
       "hash": "0792f39316a9",
       "file": "voiceover/cta.mp3",
-      "duration": 4.16
+      "duration": 4.23
     },
     "hasil": {
-      "hash": "fa7c162f0729",
+      "hash": "05601e36e41d",
       "file": "voiceover/hasil.mp3",
-      "duration": 8.25
+      "duration": 7.86
     },
     "hook": {
-      "hash": "24a065d32408",
+      "hash": "e7c8edbde683",
       "file": "voiceover/hook.mp3",
-      "duration": 6.12
+      "duration": 6.6
     },
     "install": {
-      "hash": "297a44ea5850",
+      "hash": "5c38154b37e2",
       "file": "voiceover/install.mp3",
-      "duration": 7.48
+      "duration": 8.49
+    },
+    "konteks": {
+      "hash": "bb48e02f44d3",
+      "file": "voiceover/konteks.mp3",
+      "duration": 7.64
+    },
+    "mode": {
+      "hash": "2fe9cf747a72",
+      "file": "voiceover/mode.mp3",
+      "duration": 6.55
     },
     "pakai": {
-      "hash": "529fe7850de7",
+      "hash": "d54a26a67d18",
       "file": "voiceover/pakai.mp3",
-      "duration": 7.28
+      "duration": 6.32
     },
-    "relate": {
-      "hash": "98796b443a14",
-      "file": "voiceover/relate.mp3",
-      "duration": 5.51
-    },
-    "shift": {
-      "hash": "8db70658f39e",
-      "file": "voiceover/shift.mp3",
-      "duration": 6.67
-    },
-    "urgency": {
-      "hash": "995bd9fa43de",
-      "file": "voiceover/urgency.mp3",
-      "duration": 5.79
+    "syarat": {
+      "hash": "917b5abaa5f0",
+      "file": "voiceover/syarat.mp3",
+      "duration": 6.27
     }
   }
 }

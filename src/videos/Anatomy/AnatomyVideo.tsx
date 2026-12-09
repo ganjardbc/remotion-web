@@ -11,32 +11,30 @@ import type { VideoComposition } from "../../compositions";
 import { NARRATOR_FEET_Y, NARRATOR_MODES } from "../../reelsLayout";
 import { ThemeProvider } from "../../themes";
 import { at, DISPLAY_FIXES, estimateWords, FPS, LEAD, MUSIC_FILE, NARRATOR, SCENE_FRAMES, SCENE_IDS, SCENE_START, SUBTITLE_Y, TOTAL_FRAMES, VO, WORDS, type SceneId } from "./config";
-import { HookScene, RelateScene, ShiftScene, UrgencyScene, InstallScene, PakaiScene, HasilScene, ClosingScene, CtaScene } from "./scenes";
+import { HookScene, KonteksScene, SyaratScene, InstallScene, PakaiScene, ModeScene, HasilScene, CtaScene } from "./scenes";
 
 export { TOTAL_FRAMES };
 
 const SCENES: Readonly<Record<SceneId, React.FC>> = {
   hook: HookScene,
-  relate: RelateScene,
-  shift: ShiftScene,
-  urgency: UrgencyScene,
+  konteks: KonteksScene,
+  syarat: SyaratScene,
   install: InstallScene,
   pakai: PakaiScene,
+  mode: ModeScene,
   hasil: HasilScene,
-  closing: ClosingScene,
   cta: CtaScene,
 };
 
 // Ekspresi Claude Code per scene: [detik sejak suara mulai, ekspresi]. Tambah entri dengan at("<id>", "frasa").
 const FACES: Readonly<Record<SceneId, readonly (readonly [number, FaceKey["expression"]])[]>> = {
-  hook: [[0, "senang"], [at("hook", "putar"), "kaget"]],
-  relate: [[0, "bingung"]],
-  shift: [[0, "mikir"], [at("shift", "gembok"), "senang"]],
-  urgency: [[0, "mikir"]],
-  install: [[0, "serius"], [at("install", "selesai"), "senang"]],
-  pakai: [[0, "serius"]],
-  hasil: [[0, "mikir"], [at("hasil", "draf"), "serius"]],
-  closing: [[0, "serius"]],
+  hook: [[0, "senang"], [at("hook", "mainkan"), "kaget"]],
+  konteks: [[0, "serius"]],
+  syarat: [[0, "serius"]],
+  install: [[0, "serius"], [at("install", "pilih"), "senang"]],
+  pakai: [[0, "senang"]],
+  mode: [[0, "mikir"]],
+  hasil: [[0, "mikir"], [at("hasil", "file"), "senang"]],
   cta: [[0, "senang"]],
 };
 
@@ -53,14 +51,13 @@ const POSE_EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 type Look = "depan" | "kanan" | "kiri";
 const LOOK_YAW: Readonly<Record<Look, number>> = { depan: 10, kanan: 48, kiri: -48 };
 const LOOKS: Readonly<Record<SceneId, readonly (readonly [number, Look])[]>> = {
-  hook: [[0, "depan"], [at("hook", "mesin"), "kiri"], [at("hook", "putar"), "depan"]],
-  relate: [[0, "kanan"]],
-  shift: [[0, "kiri"], [at("shift", "dibuka"), "depan"]],
-  urgency: [[0, "kanan"]],
-  install: [[0, "kanan"], [at("install", "selesai"), "depan"]],
+  hook: [[0, "depan"]],
+  konteks: [[0, "kanan"]],
+  syarat: [[0, "depan"]],
+  install: [[0, "kiri"], [at("install", "pilih"), "depan"]],
   pakai: [[0, "kanan"]],
-  hasil: [[0, "kiri"], [at("hasil", "perbaikan"), "depan"]],
-  closing: [[0, "kanan"]],
+  mode: [[0, "depan"]],
+  hasil: [[0, "kanan"], [at("hasil", "file"), "depan"]],
   cta: [[0, "depan"], [at("cta", "skill"), "kiri"], [at("cta", "hidup"), "depan"]],
 };
 const TURN = 0.45;
@@ -75,14 +72,13 @@ const yawAt = (now: number): number => {
 
 // Gesture badan block per scene: [detik sejak suara mulai, nama gesture]. Nama dari GESTURES (shared/gestures).
 const MOVES: Readonly<Record<SceneId, readonly (readonly [number, GestureKey["gesture"]])[]>> = {
-  hook: [[at("hook", "mengubah"), "tunjuk"], [at("hook", "putar"), "angkatTangan"]],
-  relate: [[at("relate", "bingung"), "facepalm"]],
-  shift: [[at("shift", "benda"), "mikir"], [at("shift", "gembok"), "tunjuk"]],
-  urgency: [[at("urgency", "satu perintah"), "angkatTangan"]],
-  install: [[at("install", "selesai"), "sorak"]],
-  pakai: [],
-  hasil: [[at("hasil", "perbaikan"), "tunjuk"]],
-  closing: [[at("closing", "tapi"), "pinggang"]],
+  hook: [[at("hook", "mengubah"), "tunjuk"], [at("hook", "mainkan"), "angkatTangan"]],
+  konteks: [[at("konteks", "menyusun"), "tunjuk"]],
+  syarat: [],
+  install: [[at("install", "jalankan"), "mengetik"], [at("install", "pilih"), "sorak"]],
+  pakai: [[at("pakai", "Ketik"), "tunjuk"]],
+  mode: [],
+  hasil: [[at("hasil", "tiap"), "mikir"], [at("hasil", "file"), "tunjuk"]],
   cta: [[at("cta", "Follow"), "lambai"]],
 };
 const MOVE_KEYS: readonly GestureKey[] = SCENE_IDS.flatMap((id, i) => MOVES[id].map(([t, gesture]) => ({ at: sec(SCENE_START[i] + LEAD) + t, gesture })));
@@ -111,13 +107,12 @@ const Character: React.FC = () => {
 };
 
 // Efek suara per momen: [scene, frasa SPOKEN, nama berkas di public/sfx/synth, volume]. Waktu mengikuti at() (WORDS dari audio asli
-// setelah vo-words). Hemat: ketukan tuts di perintah dan prompt, ding saat gembok berputar, terbuka, dan install selesai.
+// setelah vo-words). Hemat: ketukan tuts di perintah dan prompt, ding saat stempel dan berkas hasil.
 const SFX: readonly (readonly [SceneId, string, string, number])[] = [
-  ["hook", "putar", "ding", 0.3],
-  ["shift", "dibuka", "ding", 0.35],
   ["install", "jalankan", "key1", 0.4],
-  ["install", "selesai", "ding", 0.35],
-  ["pakai", "ketik", "key2", 0.4],
+  ["install", "pilih", "ding", 0.35],
+  ["pakai", "Ketik", "key2", 0.4],
+  ["hasil", "file", "ding", 0.3],
 ];
 
 const MUSIC_VOLUME = 0.07;
