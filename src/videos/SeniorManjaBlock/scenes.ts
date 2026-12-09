@@ -1,0 +1,155 @@
+import type { BlockScene } from "../../block-reels-3d";
+
+// Data scene SeniorManjaBlock: podcast 3D antara Robot (host di atas meja kanan) dan Ganjar (narasumber di balik meja kiri).
+// Semua scene memakai set "podcast" (studio akustik malam, meja + mic + headphone). Variasi visual dari shot kamera, ekspresi,
+// reaksi pendengar, gesture, dan SFX.
+
+const PODCAST_CAST = [
+  { character: "ganjar", expression: "netral", position: "kiri" },
+  { character: "robot", expression: "netral", position: "kanan" },
+] as const;
+
+export const BASE_SCENES: readonly BlockScene[] = [
+  {
+    id: "hook",
+    seconds: 6.8,
+    set: "podcast",
+    cast: PODCAST_CAST,
+    lines: [
+      {
+        who: "robot",
+        from: 0.3,
+        dur: 3.7,
+        text: "Kalau hari ini internet mati dan AI nggak bisa dipakai, masih bisa ngoding nggak?",
+        spoken: "Kalau hari ini internet mati dan Ei Ai nggak bisa dipakai, masih bisa ngoding nggak?",
+        tag: "curious",
+        shot: [{ at: 0, kind: "wide" }, { at: 1.8, kind: "medium" }],
+        expressions: { robot: "mikir", ganjar: "serius" },
+        motions: { robot: "tunjuk" },
+      },
+      {
+        who: "ganjar",
+        from: 4.2,
+        dur: 2.3,
+        text: "Jujur, banyak yang bakal panik.",
+        tag: "calm",
+        shot: "closeUp",
+        push: true,
+        expressions: { ganjar: "serius" },
+        reactions: [{ who: "robot", expression: "kaget", at: 1.1 }],
+      },
+    ],
+  },
+  {
+    id: "relate",
+    seconds: 8.5,
+    set: "podcast",
+    cast: PODCAST_CAST,
+    lines: [
+      {
+        who: "ganjar",
+        from: 0.3,
+        dur: 7.8,
+        text: "Sekarang semua serba otomatis, dari bikin fungsi sederhana sampai cari bug kecil tinggal lempar ke AI tanpa mikir panjang.",
+        spoken: "Sekarang semua serba otomatis, dari bikin fungsi sederhana sampai cari bug kecil tinggal lempar ke Ei Ai tanpa mikir panjang.",
+        tag: "calm",
+        shot: "overShoulder",
+        expressions: { ganjar: "netral", robot: "serius" },
+        motions: { ganjar: "angkatBahu" },
+      },
+    ],
+  },
+  {
+    id: "shift",
+    seconds: 9.0,
+    set: "podcast",
+    cast: PODCAST_CAST,
+    lines: [
+      {
+        who: "ganjar",
+        from: 0.3,
+        dur: 8.2,
+        text: "Tapi begitu sistemnya error di hal mendasar dan AI lagi buntu, developer yang biasanya kelihatan senior tiba-tiba ikut lumpuh.",
+        spoken: "Tapi begitu sistemnya error di hal mendasar dan Ei Ai lagi buntu, developer yang biasanya kelihatan senior tiba-tiba ikut lumpuh.",
+        tag: "calm",
+        shot: [{ at: 0, kind: "medium" }, { at: 4.2, kind: "dutch" }],
+        expressions: { ganjar: "kesal" },
+        motions: { ganjar: "facepalm" },
+        reactions: [{ who: "robot", expression: "bingung", at: 4.5 }],
+        sfx: [{ name: "record_scratch", at: 4.0, volume: 0.35 }],
+      },
+    ],
+  },
+  {
+    id: "jawab",
+    seconds: 9.8,
+    set: "podcast",
+    cast: PODCAST_CAST,
+    lines: [
+      {
+        who: "robot",
+        from: 0.3,
+        dur: 2.5,
+        text: "Jadi AI-nya yang salah?",
+        spoken: "Jadi éi-ai-nya yang salah?",
+        tag: "curious",
+        shot: "medium",
+        expressions: { robot: "bingung" },
+        motions: { robot: "angkatTangan" },
+      },
+      {
+        who: "ganjar",
+        from: 3.1,
+        dur: 6.3,
+        text: "Bukan, kemampuan kita memecahkan masalah bakal tumpul kalau nggak pernah dilatih mikir dari nol lagi.",
+        tag: "calm",
+        shot: "lowAngle",
+        push: true,
+        expressions: { ganjar: "serius" },
+        motions: { ganjar: "tunjuk" },
+        reactions: [{ who: "robot", expression: "senang", at: 4.0 }],
+        sfx: [{ name: "ding", at: 4.2, volume: 0.35 }],
+      },
+    ],
+  },
+  {
+    id: "closing",
+    seconds: 7.8,
+    set: "podcast",
+    cast: PODCAST_CAST,
+    lines: [
+      {
+        who: "ganjar",
+        from: 0.3,
+        dur: 7.0,
+        text: "Pakai AI boleh buat ngebut, tapi jangan sampai kemampuan ngodingmu ikut mati cuma karena kuota atau langgananmu habis.",
+        spoken: "Pakai Ei Ai boleh buat ngebut, tapi jangan sampai kemampuan ngodingmu ikut mati cuma karena kuota atau langgananmu habis.",
+        tag: "calm",
+        shot: [{ at: 0, kind: "overShoulder" }, { at: 3.4, kind: "closeUp" }],
+        push: true,
+        expressions: { ganjar: "serius" },
+        motions: { ganjar: "pinggang" },
+        reactions: [{ who: "robot", expression: "senang", at: 4.5 }],
+      },
+    ],
+  },
+  {
+    id: "cta",
+    seconds: 5.5,
+    set: "podcast",
+    cast: PODCAST_CAST,
+    lines: [
+      {
+        who: "robot",
+        from: 0.3,
+        dur: 4.8,
+        text: "Kena banget. Follow akun ini biar kemampuan ngodingmu tetap tajam di era AI.",
+        spoken: "Kena banget. Follow akun ini biar kemampuan ngodingmu tetap tajam di era Ei Ai.",
+        tag: "warm",
+        shot: "wide",
+        expressions: { robot: "senang", ganjar: "senang" },
+        motions: { robot: "lambai" },
+      },
+    ],
+  },
+];
