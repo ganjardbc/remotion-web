@@ -1,144 +1,158 @@
 import type React from "react";
-import { Accent, BigNumber, Card, Flow, FollowPill, Frame, Headline, PillRow, QuoteCard, SourceChip, Stamp, Terminal, cue, useCue } from "./parts";
+import { Accent, CallSheet, Chip, CinemaScreen, Clapper, Countdown, cue, Dial, FilmStrip, FollowPill, Frame, Headline, PosterFan, ScriptPage, Timeline, Typed, useCue } from "./parts";
 
-// Cue ditulis sebagai frasa dari SPOKEN (config.ts): `cue(when("frasa"))`.
-// Teks di layar memakai "Lemo Opuscar"; ejaan fonetis ("Lemo Opuskar") hanya ada di SPOKEN.
-// Hero visual: hook angka besar, relate dua kartu keluhan, shift diagram alur, urgency kartu perintah,
-// install terminal + pil syarat, pakai kartu prompt + pil rumus, closing kutipan + stempel, cta tombol follow + kartu repo.
-
-// ---------- 1. Hook ----------
+// Cue ditulis sebagai frasa dari SPOKEN (config.ts): `const { when } = useCue("<id>")`, lalu `cue(when("frasa"))`.
+// Tiap scene = satu tahap produksi film. Satu sorotan oranye per layar: Accent di judul hanya di hook; scene lain
+// menyorot di visualnya (jarum waktu, kenop, take 2, bingkai pilih, label durasi, angka, tombol follow di CTA).
 
 export const HookScene: React.FC = () => {
   const { when } = useCue("hook");
   return (
     <Frame id="hook">
-      <SourceChip delay={cue(when("Lemomo"))}>lemomo-ai/lemo-opuscar</SourceChip>
-      <BigNumber delay={0} to={99} accent name="99 gaya" />
-      <Headline delay={cue(when("plugin"))} size={76}>
-        Gaya Film Dari Claude Code
+      <Headline delay={cue(0)} size={88}>
+        Bikin Film Cukup <Accent>Dari Kode</Accent>
       </Headline>
-      <Headline delay={cue(when("tanpa"))} size={44} muted name="Tanpa model video">
-        tanpa model video sama sekali
-      </Headline>
+      <CinemaScreen delay={cue(0)} swapAt={cue(when("miniatur"))} />
+      <Chip delay={cue(when("Lemo"))} name="Sumber">
+        lemomo-ai · 99 gaya
+      </Chip>
     </Frame>
   );
 };
 
-// ---------- 2. Relate ----------
-
-export const RelateScene: React.FC = () => {
-  const { when } = useCue("relate");
+export const KonteksScene: React.FC = () => {
+  const { when } = useCue("konteks");
   return (
-    <Frame id="relate">
-      <Headline delay={cue(0.1)} size={80}>
-        Edit Manual Atau Hasil <Accent>Acak</Accent>
+    <Frame id="konteks">
+      <Headline delay={cue(0)} size={72}>
+        Dirakit Di Meja Editing
       </Headline>
-      <Card delay={cue(when("edit"))} name="Edit manual" icon="clock" sub="berjam-jam di timeline" x={-60}>
-        Edit manual
-      </Card>
-      <Card delay={cue(when("bayar"))} name="Generator video" icon="triangleAlert" sub="bayar, hasilnya acak" x={60}>
-        Generator video
-      </Card>
+      <Timeline
+        delay={cue(when("menulis"))}
+        tracks={[
+          ["Gambar", cue(when("menggambar"))],
+          ["Musik", cue(when("musik"))],
+          ["Narasi", cue(when("narasinya"))],
+        ]}
+        start={cue(when("menggambar"))}
+        end={cue(when("dibuat") + 0.6)}
+      />
     </Frame>
   );
 };
 
-// ---------- 3. Shift ----------
-
-export const ShiftScene: React.FC = () => {
-  const { when } = useCue("shift");
+export const SyaratScene: React.FC = () => {
+  const { when } = useCue("syarat");
   return (
-    <Frame id="shift">
-      <Headline delay={cue(0.1)} size={60}>
-        Filmnya Murni <Accent>Hasil Kode</Accent>
+    <Frame id="syarat">
+      <Headline delay={cue(0)} size={88}>
+        Cek Kru Dulu
       </Headline>
-      <Flow codeAt={cue(when("menulis"))} partsAt={[cue(when("menggambar")), cue(when("menyusun")), cue(when("membacakan"))]} filmAt={cue(when("jadi"))} />
+      <CallSheet
+        rows={[
+          ["Node", "20+", cue(when("Node"))],
+          ["ffmpeg", "7+", cue(when("Ef"))],
+          ["Python", "3.11+", cue(when("Python"))],
+        ]}
+      />
+      <Dial delay={cue(when("lalu") - 0.2)} turnAt={cue(when("effort"))} />
     </Frame>
   );
 };
-
-// ---------- 4. Urgency ----------
-
-export const UrgencyScene: React.FC = () => {
-  const { when } = useCue("urgency");
-  return (
-    <Frame id="urgency">
-      <Headline delay={cue(0.1)} size={76}>
-        <Accent>Dua Perintah</Accent>, Lalu Minta
-      </Headline>
-      <Card delay={cue(when("dua"))} name="Perintah" icon="plug" sub="pasang sekali, selesai" x={-60}>
-        Dua perintah
-      </Card>
-      <Card delay={cue(when("cara"))} name="Cara meminta" icon="messageCircle" sub="yang menentukan hasil">
-        Cara kamu meminta
-      </Card>
-    </Frame>
-  );
-};
-
-// ---------- 5. Install ----------
 
 export const InstallScene: React.FC = () => {
   const { when } = useCue("install");
   return (
     <Frame id="install">
-      <Headline delay={cue(0.1)} size={64}>
-        Pasang Lewat <Accent>Terminal</Accent>
+      <Headline delay={cue(0)} size={68}>
+        Pasang Dalam Dua Take
       </Headline>
-      <Terminal
-        lines={[
-          { text: "claude plugin marketplace add lemomo-ai/lemo-opuscar", at: cue(when("tambahkan")) },
-          { text: "claude plugin install lemo-opuscar@lemolab", at: cue(when("pasang")) },
+      <Clapper delay={cue(0.2)} clapAt={cue(when("tambahkan"))} take={1} command="claude plugin marketplace add lemomo-ai/lemo-opuscar" />
+      <Clapper delay={cue(0.4)} clapAt={cue(when("install"))} take={2} command="claude plugin install lemo-opuscar@lemolab" hot />
+    </Frame>
+  );
+};
+
+export const MulaiScene: React.FC = () => {
+  const { when } = useCue("mulai");
+  return (
+    <Frame id="mulai">
+      <Headline delay={cue(0)} size={72}>
+        Pilih Gaya Filmmu
+      </Headline>
+      <Chip delay={cue(when("Ketik"))} name="Perintah">
+        <span style={{ fontSize: 32 }}>
+          <Typed start={cue(when("Ketik"))} dur={36} text="/lemo-opuscar:lemo-opuscar" />
+        </span>
+      </Chip>
+      <FilmStrip delay={cue(when("nanti"))} selectAt={cue(when("gaya"))} styles={[
+          ["Watercolor", "filmkode/watercolor.jpg"],
+          ["Brick Toy", "filmkode/brick.jpg"],
+          ["Pop-up Book", "filmkode/popup.jpg"],
+        ]} />
+    </Frame>
+  );
+};
+
+export const PromptScene: React.FC = () => {
+  const { when } = useCue("prompt");
+  const start = cue(when("dalam"));
+  return (
+    <Frame id="prompt">
+      <Headline delay={cue(0)} size={72}>
+        Atau Tulis Naskahnya
+      </Headline>
+      <ScriptPage
+        delay={cue(0.2)}
+        typeAt={start}
+        typeFrames={cue(when("watercolor")) - start}
+        parts={[
+          ["Make a "],
+          ["45-second", cue(when("empat"))],
+          [" film in the "],
+          ["watercolor", cue(when("watercolor"))],
+          [" style about the "],
+          ["coffee farm", cue(when("kebun"))],
+          [" my family runs."],
+        ]}
+        tags={[
+          ["gaya", cue(when("watercolor"))],
+          ["durasi", cue(when("empat")), true],
+          ["topik", cue(when("kebun"))],
         ]}
       />
-      <PillRow delay={cue(when("siapkan"))} items={["Node 20+", "ffmpeg 7+", "Python 3.11+"]} />
     </Frame>
   );
 };
 
-// ---------- 6. Pakai ----------
-
-export const PakaiScene: React.FC = () => {
-  const { when } = useCue("pakai");
+export const HasilScene: React.FC = () => {
+  const { when } = useCue("hasil");
   return (
-    <Frame id="pakai">
-      <Headline delay={cue(0.1)} size={72}>
-        Minta Dengan <Accent>Rumus</Accent>
+    <Frame id="hasil">
+      <Headline delay={cue(0)} size={64} muted>
+        Waktu Produksi
       </Headline>
-      <Card delay={cue(when("Ketik"))} name="Prompt contoh" icon="messageCircle" sub="/lemo-opuscar:lemo-opuscar">
-        "Make a 45-second film in the watercolor style about the coffee farm my family runs."
-      </Card>
-      <PillRow delay={cue(when("gaya,"))} items={["gaya", "topik", "durasi"]} />
-      <PillRow delay={cue(when("misalnya"))} items={["satu film 30-60 menit"]} />
+      <Countdown endAt={cue(when("tiga"))}>
+        <Accent>30-60</Accent>
+        <br />
+        menit
+      </Countdown>
+      <Chip delay={cue(when("token"))} name="Token">
+        + token lumayan
+      </Chip>
     </Frame>
   );
 };
-
-// ---------- 7. Closing ----------
-
-export const ClosingScene: React.FC = () => {
-  const { when } = useCue("closing");
-  return (
-    <Frame id="closing">
-      <QuoteCard delay={cue(0.1)}>
-        Film tidak harus lahir dari model video, cukup dari agen yang <Accent>menggambar lewat kode</Accent>
-      </QuoteCard>
-      <Stamp delay={cue(when("kadang"))}>99 gaya siap pakai</Stamp>
-    </Frame>
-  );
-};
-
-// ---------- 8. Cta ----------
 
 export const CtaScene: React.FC = () => {
   const { when } = useCue("cta");
   return (
     <Frame id="cta">
-      <Headline delay={cue(0.1)} size={72}>
-        Plugin <Accent>Claude Code</Accent> Lainnya
+      <Headline delay={cue(0)} size={68}>
+        Plugin Claude Code Lainnya
       </Headline>
-      <FollowPill delay={cue(when("Follow"))} />
-      <SourceChip delay={cue(when("Follow")) + 10}>github.com/lemomo-ai/lemo-opuscar</SourceChip>
+      <PosterFan start={cue(0)} images={["filmkode/watercolor.jpg", "filmkode/brick.jpg", "filmkode/miniatur.jpg", "filmkode/popup.jpg", "filmkode/minyak.jpg"]} />
+      <FollowPill delay={cue(when("Follow") + 0.3)} />
     </Frame>
   );
 };

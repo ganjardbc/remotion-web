@@ -1,15 +1,15 @@
 # FilmKode
 
-"Film 99 Gaya Tanpa Model Video": reels 9:16 (1080x1920, 30 fps), Format A (opini), 8 scene, komposisi `FilmKode-Reels` (terdaftar otomatis lewat `COMPOSITION`). Alur: Hook, Relate, Shift, Urgency, Install, Pakai, Closing, Cta. Sudut pandang: mengenalkan plugin Lemo Opuscar dari Lemomo (99 gaya film untuk Claude Code, dibuat dari kode tanpa model video), cara install, dan cara pakai. Karakter narator: Claude Code block (kubus 3D, `ClaudeCodeBlock`) di latar kantor malam, seperti Ponytail; scene tanpa karakter (mode `hidden`) memakai latar datar `Backdrop`, diatur lewat `WORLD` di `config.ts`. Dibuat dengan `node scripts/new-reels.mjs`, root dan `parts.tsx` disalin dari Ponytail.
+"Bikin Film Cukup Dari Kode": reels 9:16 (1080x1920, 30 fps), Format C (tutorial, Full Walkthrough), 8 scene, komposisi `FilmKode-Reels`. Alur: Hook, Konteks, Syarat, Install, Mulai, Prompt, Hasil, Cta (alur mengikuti HyperFrames; visual bertema ruang produksi film: layar bioskop, meja editing, lembar kru, clapper, strip gaya, naskah, hitung mundur, kipas poster). Sumber fakta: README github.com/lemomo-ai/lemo-opuscar.
 
-- `config.ts`: teks ucapan (`SPOKEN`, "Lemo Opuskar" dieja fonetis, subtitle menampilkan "Lemo Opuscar" lewat `DISPLAY_FIXES`), caption dan 5 hashtag, durasi scene, `at(scene, frasa)`, `WORDS` (waktu kata untuk subtitle; kosong = perkiraan, isi lewat `vo-words.mjs`).
-- `scenes.tsx`: 8 scene. Cue ditulis sebagai frasa dari `SPOKEN`.
-- `parts.tsx`: salinan komponen dari Ponytail (`Frame` dengan dunia kantor, `Headline`, `Card`, `Terminal`, `BigNumber`, `QuoteCard`, `Stamp`, `FollowPill`, `useCue`) ditambah `Flow` (diagram alur shift) dan `PillRow`.
-- `FilmKodeVideo.tsx`: `Series` scene, karakter block (posisi dari `NARRATOR`, ekspresi, arah hadap, gesture per scene), subtitle `SubtitleBand`, `BrandFooter` sekali di root, suara.
+- `config.ts`: teks ucapan (`SPOKEN`, ejaan fonetis "Lemo Opuskar" dan "Ef Ef Em Peg"; subtitle lewat `DISPLAY_FIXES`), caption, narator, latar, `WORDS`.
+- `scenes.tsx`: 8 scene, cue ditulis sebagai frasa dari `SPOKEN`.
+- `parts.tsx`: dunia, judul, dan cue dari HyperFrames; visual sendiri (`CinemaScreen`, `Timeline`, `CallSheet`, `Dial`, `Clapper`, `FilmStrip`, `ScriptPage`, `Countdown`, `PosterFan`). Cuplikan di `public/filmkode/` dipotong dari galeri Lemo Opuscar (Lemomo).
+- `FilmKodeVideo.tsx`: `Series` scene, Claude Code block sebagai narator, subtitle, `BrandFooter`, suara.
 
 ## Voiceover
 
-Sudah dibuat: 8 klip, suara Nilasari (`NPDHDOOQCSyifTJZOe6J`), model `eleven_v4` (tanpa `speed`, tag emosi per scene lewat `VO_TEXT`), total sekitar 66 dtk video (di atas 60 dtk, durasi diterima seperti Ponytail). Hook memakai ejaan fonetis "Klod Kod" hanya di teks TTS (`TTS_FIX` di `config.ts`) karena "Claude" terbaca "cloud"; subtitle tetap "Claude Code". Waktu kata (`WORDS`) diukur dengan `vo-words`; di hook, shift, dan pakai angka dan ejaan scribe beda dari naskah, jadi barisnya diselaraskan per kata dari `out/vo-scribe/FilmKode/*.json`. Klip mentah di `out/vo-raw/FilmKode/`, hasil olahan di `voiceover/*.mp3`. Olah ulang satu scene: `node scripts/vo-generate.mjs --video FilmKode --only <id>`, lalu `node scripts/vo-words.mjs --video FilmKode --only <id>` dan cek barisnya.
+Sudah dibuat: 8 klip, suara Nilasari (`NPDHDOOQCSyifTJZOe6J`), model `eleven_v4`, video sekitar 67 dtk. Waktu kata (`WORDS`) diukur dengan `vo-words`. "Claude" dieja "Klod Kod" hanya di teks TTS (hook, cta). Olah ulang satu scene: `node scripts/vo-generate.mjs --video FilmKode --only <id>`, lalu `node scripts/vo-words.mjs --video FilmKode --only <id>`.
 
 ```bash
 npx remotion render src/index.ts FilmKode-Reels out/FilmKode-Reels.mp4
@@ -17,6 +17,6 @@ npx remotion render src/index.ts FilmKode-Reels out/FilmKode-Reels.mp4
 
 ## Caption
 
-Lemo Opuscar dari Lemomo: 99 gaya film untuk Claude Code, dibuat murni dari kode tanpa model video. Pasang lewat dua perintah plugin, lalu minta filmnya. Satu film butuh sekitar 30-60 menit dan banyak token. Sumber: github.com/lemomo-ai/lemo-opuscar
+Lemo Opuscar dari Lemomo: plugin Claude Code untuk membuat film dari kode tanpa model video, dengan 99 gaya. Pasang: claude plugin marketplace add lemomo-ai/lemo-opuscar, lalu claude plugin install lemo-opuscar@lemolab. Perlu Node 20+, ffmpeg 7+, dan Python 3.11+. Satu film butuh sekitar 30-60 menit. Sumber dan cuplikan: Lemomo, github.com/lemomo-ai/lemo-opuscar
 
 `#DeveloperIndonesia #AIForDeveloper #CareerDeveloper #ProgrammerIndonesia #TechMindset`

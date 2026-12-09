@@ -1,5 +1,5 @@
 import type React from "react";
-import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { Backdrop } from "../../Backdrop";
 import { DESK_TOP, H, Layer, Lighting, SETS, W } from "../../block-reels";
 import { Icon } from "../../icons";
@@ -8,7 +8,6 @@ import { Enter } from "../../motion";
 import { NARRATOR_MODES, SAFE_RIGHT, ZONES } from "../../reelsLayout";
 import { at, FPS, LEAD, NARRATOR, SCENE_IDS, WORLD, type SceneId } from "./config";
 
-type IconName = React.ComponentProps<typeof Icon>["name"];
 
 const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 
@@ -35,7 +34,7 @@ export const useCue = (
 const OFFICE = SETS.kantor;
 // Garis depan lantai (permukaan meja) diturunkan 100 px dari DESK_TOP bawaan set kantor.
 const FLOOR_TOP = DESK_TOP + 100;
-const CAM_START = [-30, 40, -50, 30, -40, 50, -20, 40, -30] as const;
+const CAM_START = [-30, 40, -50, 30, -40, 50, -20, 40] as const;
 const World: React.FC<{ readonly id: SceneId }> = ({ id }) => {
   const frame = useCurrentFrame();
   const world = WORLD[id];
@@ -125,13 +124,6 @@ export const Accent: React.FC<{ readonly children: React.ReactNode }> = ({ child
   return <span style={{ color: t.colors.groundEmphasis }}>{children}</span>;
 };
 
-// Membesar dari 0 dengan ease-out, tanpa pantulan.
-export const Grow: React.FC<{ readonly delay: number; readonly children: React.ReactNode }> = ({ delay, children }) => {
-  const frame = useCurrentFrame();
-  const s = interpolate(frame, [delay, delay + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASE });
-  return <div style={{ display: "flex", justifyContent: "center", scale: s, opacity: Math.min(1, s * 2) }}>{children}</div>;
-};
-
 // Pil kecil berhuruf mono, mis. nama produk atau perintah.
 export const Chip: React.FC<{ readonly delay: number; readonly name: string; readonly children: React.ReactNode }> = ({ delay, name, children }) => {
   const t = useTheme();
@@ -144,264 +136,245 @@ export const Chip: React.FC<{ readonly delay: number; readonly name: string; rea
   );
 };
 
-// Penanda nomor poin: angka di lingkaran oranye lalu judul kecil.
-export const PointTag: React.FC<{ readonly delay: number; readonly n: number; readonly children: React.ReactNode }> = ({ delay, n, children }) => {
+// ---------- Komponen visual: ruang produksi film ----------
+
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+// Semua `start`, `at`, dan `delay` di bawah adalah frame lokal scene (hasil cue()).
+const ramp = (frame: number, start: number, dur: number): number => interpolate(frame, [start, start + dur], [0, 1], { ...clamp, easing: EASE });
+
+const useBox = (): React.CSSProperties => {
   const t = useTheme();
+  return { borderRadius: t.radius.large, backgroundColor: t.code.raised, border: `2px solid ${t.code.line}`, boxShadow: t.shadows.lift };
+};
+
+// Teks mengetik huruf demi huruf.
+export const Typed: React.FC<{ readonly start: number; readonly dur: number; readonly text: string }> = ({ start, dur, text }) => {
+  const frame = useCurrentFrame();
+  const k = interpolate(frame, [start, start + dur], [0, 1], clamp);
   return (
-    <Enter name={`Poin ${n}`} delay={delay} y={30} style={{ display: "flex", justifyContent: "center" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 20, padding: "12px 36px 12px 14px", borderRadius: 999, backgroundColor: t.colors.groundChipBg }}>
-        <div
-          style={{
-            width: 68,
-            height: 68,
-            borderRadius: 999,
-            backgroundColor: t.colors.accent,
-            color: t.colors.onAccent,
-            fontFamily: t.fonts.heading,
-            fontWeight: 800,
-            fontSize: 40,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {n}
+    <span>
+      {text.slice(0, Math.round(k * text.length))}
+      <span style={{ opacity: k < 1 || Math.floor(frame / 15) % 2 === 0 ? 1 : 0 }}>▌</span>
+    </span>
+  );
+};
+
+// Layar bioskop: cuplikan pertama disapu menjadi cuplikan kedua mulai `swapAt`. Cuplikan dari galeri Lemo Opuscar (Lemomo).
+export const CinemaScreen: React.FC<{ readonly delay: number; readonly swapAt: number }> = ({ delay, swapAt }) => {
+  const t = useTheme();
+  const box = useBox();
+  const frame = useCurrentFrame();
+  const k = ramp(frame, swapAt, 24);
+  const still: React.CSSProperties = { display: "block", width: "100%", aspectRatio: "531 / 296", objectFit: "cover" };
+  return (
+    <Enter name="Layar" delay={delay} y={50} style={{ ...box, padding: 18 }}>
+      <div style={{ position: "relative", borderRadius: t.radius.card, overflow: "hidden" }}>
+        <Img src={staticFile("filmkode/minyak.jpg")} style={still} />
+        <Img src={staticFile("filmkode/miniatur.jpg")} style={{ ...still, position: "absolute", inset: 0, height: "100%", clipPath: `inset(0 ${(1 - k) * 100}% 0 0)` }} />
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 14, fontFamily: t.fonts.body, fontWeight: 700, fontSize: 30, color: t.code.text }}>
+        <span>{k < 0.5 ? "Cat minyak" : "Miniatur 3D"}</span>
+        <span style={{ fontWeight: 500, color: t.code.muted }}>cuplikan: Lemomo</span>
+      </div>
+    </Enter>
+  );
+};
+
+// Meja editing: tiga track terisi pada waktunya, jarum waktu (oranye) menyapu.
+export const Timeline: React.FC<{ readonly delay: number; readonly tracks: readonly (readonly [string, number])[]; readonly start: number; readonly end: number }> = ({ delay, tracks, start, end }) => {
+  const t = useTheme();
+  const box = useBox();
+  const frame = useCurrentFrame();
+  const head = interpolate(frame, [start, end], [0, 1], clamp);
+  return (
+    <Enter name="Timeline" delay={delay} y={50} style={{ ...box, padding: "28px 26px", display: "flex", gap: 20 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 22, fontFamily: t.fonts.body, fontWeight: 700, fontSize: 30, color: t.code.text }}>
+        {tracks.map(([label]) => (
+          <div key={label} style={{ height: 84, display: "flex", alignItems: "center" }}>
+            {label}
+          </div>
+        ))}
+      </div>
+      <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", gap: 22 }}>
+        {tracks.map(([label, at], i) => (
+          <div key={label} style={{ height: 84, display: "flex", gap: 6, clipPath: `inset(0 ${(1 - ramp(frame, at, 20)) * 100}% 0 0)` }}>
+            {[3, 2, 4, 2].map((w, j) => (
+              <div key={j} style={{ flex: i === 1 ? 1 : w, borderRadius: 10, backgroundColor: [t.colors.primary, t.colors.primaryDark, t.colors.primary][i], border: `2px solid ${t.colors.primarySoft}` }} />
+            ))}
+          </div>
+        ))}
+        <div style={{ position: "absolute", top: -12, bottom: -12, left: `${head * 100}%`, width: 6, borderRadius: 3, backgroundColor: t.colors.accent, opacity: frame >= start ? 1 : 0 }} />
+      </div>
+    </Enter>
+  );
+};
+
+// Lembar kru: daftar alat dicentang satu per satu.
+export const CallSheet: React.FC<{ readonly rows: readonly (readonly [string, string, number])[] }> = ({ rows }) => {
+  const t = useTheme();
+  const box = useBox();
+  const frame = useCurrentFrame();
+  return (
+    <Enter name="Lembar kru" delay={6} y={50} style={{ ...box, padding: "8px 34px" }}>
+      {rows.map(([name, version, at], i) => (
+        <div key={name} style={{ display: "flex", alignItems: "center", gap: 22, padding: "26px 0", borderTop: i ? `2px dashed ${t.code.line}` : "none", fontFamily: t.fonts.heading, fontWeight: 800, fontSize: 46, color: t.code.text }}>
+          <div style={{ opacity: 0.25 + 0.75 * ramp(frame, at, 8), display: "flex" }}>
+            <Icon name="circleCheck" size={56} color={frame >= at ? (t.colors.success ?? t.colors.primarySoft) : t.code.muted} />
+          </div>
+          <span style={{ flex: 1 }}>{name}</span>
+          <span style={{ fontWeight: 600, fontSize: 34, color: t.code.muted }}>{version}</span>
         </div>
-        <div style={{ fontFamily: t.fonts.heading, fontWeight: 700, fontSize: 42, color: t.colors.groundChipText }}>{children}</div>
+      ))}
+    </Enter>
+  );
+};
+
+// Kenop effort: jarum berputar dari "low" ke "high" mulai `turnAt`.
+export const Dial: React.FC<{ readonly delay: number; readonly turnAt: number }> = ({ delay, turnAt }) => {
+  const t = useTheme();
+  const frame = useCurrentFrame();
+  const k = ramp(frame, turnAt, 20);
+  return (
+    <Enter name="Kenop effort" delay={delay} y={30} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 34 }}>
+      <div style={{ position: "relative", width: 170, height: 170, borderRadius: 999, backgroundColor: t.code.raised, border: `8px solid ${k > 0.9 ? t.colors.accent : t.code.line}` }}>
+        <div style={{ position: "absolute", left: 72, bottom: 74, width: 10, height: 66, borderRadius: 5, backgroundColor: t.code.text, transformOrigin: "50% 100%", rotate: `${-120 + 240 * k}deg` }} />
+      </div>
+      <div style={{ fontFamily: t.fonts.mono, fontWeight: 700, fontSize: 44, color: t.colors.groundText }}>
+        /effort <span>{k > 0.5 ? "high" : "low"}</span>
       </div>
     </Enter>
   );
 };
 
-// Kartu gelap dengan ikon bulat di kiri; `sub` = baris kedua yang lebih kecil.
-export const Card: React.FC<{
+// Papan clapper: palang menutup saat `clapAt`, perintah tertulis di papan. `hot` = bingkai dan nomor take oranye.
+export const Clapper: React.FC<{ readonly delay: number; readonly clapAt: number; readonly take: number; readonly command: string; readonly hot?: boolean }> = ({ delay, clapAt, take, command, hot }) => {
+  const t = useTheme();
+  const frame = useCurrentFrame();
+  const open = 1 - ramp(frame, clapAt, 7);
+  return (
+    <Enter name={`Take ${take}`} delay={delay} x={take % 2 ? -60 : 60} y={0}>
+      <div style={{ height: 38, borderRadius: 8, transformOrigin: "0% 100%", rotate: `${-4 * open}deg`, background: `repeating-linear-gradient(115deg, ${t.code.text} 0 44px, ${t.code.bg} 44px 88px)` }} />
+      <div style={{ marginTop: 6, padding: "20px 28px 26px", borderRadius: t.radius.card, backgroundColor: t.code.bg, border: `${hot ? 4 : 2}px solid ${hot ? t.colors.accent : t.code.line}` }}>
+        <div style={{ fontFamily: t.fonts.heading, fontWeight: 800, fontSize: 34, color: hot ? t.colors.accent : t.code.muted }}>TAKE {take}</div>
+        <div style={{ marginTop: 10, minHeight: 84, fontFamily: t.fonts.mono, fontWeight: 600, fontSize: 30, lineHeight: 1.4, color: t.code.text }}>
+          <Typed start={clapAt} dur={30} text={command} />
+        </div>
+      </div>
+    </Enter>
+  );
+};
+
+// Strip film berisi pilihan gaya; bingkai pilih (oranye) bergeser satu per satu mulai `selectAt`.
+export const FilmStrip: React.FC<{ readonly delay: number; readonly selectAt: number; readonly styles: readonly (readonly [string, string])[] }> = ({ delay, selectAt, styles }) => {
+  const t = useTheme();
+  const frame = useCurrentFrame();
+  const active = frame < selectAt ? -1 : Math.min(styles.length - 1, Math.floor((frame - selectAt) / 12));
+  const holes = <div style={{ height: 18, margin: "0 12px", background: `repeating-linear-gradient(90deg, ${t.code.line} 0 22px, transparent 22px 42px)` }} />;
+  return (
+    <Enter name="Strip gaya" delay={delay} x={80} y={0} style={{ padding: "14px 0", borderRadius: t.radius.card, backgroundColor: t.code.bg, border: `2px solid ${t.code.line}` }}>
+      {holes}
+      <div style={{ display: "flex", gap: 14, padding: 14 }}>
+        {styles.map(([name, src], i) => (
+          <div key={name} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 10, padding: 6, borderRadius: 12, backgroundColor: t.code.raised, border: `5px solid ${i === active ? t.colors.accent : "transparent"}`, textAlign: "center", fontFamily: t.fonts.body, fontWeight: 700, fontSize: 26, color: t.code.text }}>
+            <Img src={staticFile(src)} style={{ width: "100%", height: 130, objectFit: "cover", borderRadius: 6 }} />
+            {name}
+          </div>
+        ))}
+      </div>
+      {holes}
+    </Enter>
+  );
+};
+
+// Halaman naskah: kalimat diketik, bagian penting diberi latar, lalu label di bawahnya.
+export const ScriptPage: React.FC<{
   readonly delay: number;
-  readonly name: string;
-  readonly icon: IconName;
-  readonly sub?: React.ReactNode;
-  readonly highlight?: boolean;
-  readonly dim?: boolean;
-  readonly x?: number;
-  readonly children: React.ReactNode;
-}> = ({ delay, name, icon, sub, highlight, dim, x = 0, children }) => {
+  readonly typeAt: number;
+  readonly typeFrames: number;
+  readonly parts: readonly (readonly [string, number?])[];
+  readonly tags: readonly (readonly [string, number, boolean?])[];
+}> = ({ delay, typeAt, typeFrames, parts, tags }) => {
   const t = useTheme();
-  const dark = t.colors.accentDark ?? t.colors.accent;
+  const frame = useCurrentFrame();
+  const total = parts.reduce((a, [s]) => a + s.length, 0);
+  const shown = Math.round(total * interpolate(frame, [typeAt, typeAt + typeFrames], [0, 1], clamp));
   return (
-    <Enter
-      name={name}
-      delay={delay}
-      x={x}
-      y={x ? 0 : 50}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 28,
-        padding: "28px 36px",
-        borderRadius: t.radius.large,
-        backgroundColor: highlight ? dark : t.code.raised,
-        border: `2px solid ${highlight ? dark : t.code.line}`,
-        boxShadow: highlight ? t.shadows.glow : "none",
-        opacity: dim ? 0.55 : 1,
-        fontFamily: t.fonts.body,
-        fontWeight: 600,
-        fontSize: 46,
-        lineHeight: 1.2,
-        color: highlight ? "#FFFFFF" : t.code.text,
-      }}
-    >
-      <div
-        style={{
-          width: 88,
-          height: 88,
-          flexShrink: 0,
-          borderRadius: 999,
-          backgroundColor: highlight ? "rgba(255,255,255,0.22)" : t.code.line,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Icon name={icon} size={52} color={highlight ? "#FFFFFF" : t.colors.groundTextMuted} />
+    <>
+      <Enter name="Naskah" delay={delay} y={50} style={{ padding: "26px 34px 34px", borderRadius: t.radius.card, backgroundColor: t.colors.onPrimary, boxShadow: t.shadows.lift, fontFamily: t.fonts.mono, color: t.code.bg }}>
+        <div style={{ fontSize: 26, fontWeight: 700, textAlign: "center", marginBottom: 20 }}>NASKAH SUTRADARA</div>
+        <div style={{ minHeight: 190, fontWeight: 600, fontSize: 36, lineHeight: 1.55 }}>
+          {parts.map(([text, markAt], i) => {
+            const before = parts.slice(0, i).reduce((a, [s]) => a + s.length, 0);
+            const marked = markAt !== undefined && frame >= markAt;
+            return (
+              <span key={i} style={{ backgroundColor: marked ? `color-mix(in srgb, ${t.colors.primarySoft} 45%, transparent)` : "transparent" }}>
+                {text.slice(0, Math.max(0, shown - before))}
+              </span>
+            );
+          })}
+        </div>
+      </Enter>
+      <div style={{ display: "flex", justifyContent: "center", gap: 18 }}>
+        {tags.map(([label, at, hot]) => (
+          <Enter key={label} name={label} delay={at} y={20} style={{ padding: "10px 28px", borderRadius: 999, border: `3px solid ${hot ? t.colors.accent : t.colors.groundText}`, fontFamily: t.fonts.body, fontWeight: 700, fontSize: 34, color: t.colors.groundText }}>
+            {label}
+          </Enter>
+        ))}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <div>{children}</div>
-        {sub ? <div style={{ fontFamily: t.fonts.mono, fontWeight: 500, fontSize: 32, color: highlight ? "rgba(255,255,255,0.88)" : t.code.muted }}>{sub}</div> : null}
-      </div>
-    </Enter>
+    </>
   );
 };
 
-// Batang horizontal yang mengisi dari kiri; value 0..1 dari lebar penuh.
-export const Bar: React.FC<{ readonly value: number; readonly color: string; readonly height?: number }> = ({ value, color, height = 44 }) => {
+// Pita hitung mundur 3-2-1 yang berakhir di `endAt`, lalu diganti angka hasil.
+export const Countdown: React.FC<{ readonly endAt: number; readonly children: React.ReactNode }> = ({ endAt, children }) => {
   const t = useTheme();
+  const frame = useCurrentFrame();
+  const left = Math.max(1, Math.min(3, Math.ceil(((endAt - frame) / endAt) * 3)));
+  const sweep = ((frame % (endAt / 3)) / (endAt / 3)) * 360;
   return (
-    <div style={{ height, borderRadius: height / 2, backgroundColor: t.code.line, overflow: "hidden" }}>
-      <div style={{ width: `${Math.max(0, value) * 100}%`, height: "100%", borderRadius: height / 2, backgroundColor: color }} />
+    <div style={{ height: 300, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      {frame < endAt ? (
+        <div style={{ width: 280, height: 280, borderRadius: 999, border: `6px solid ${t.code.text}`, background: `conic-gradient(${t.code.line} ${sweep}deg, ${t.code.bg} 0deg)`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: t.fonts.heading, fontWeight: 800, fontSize: 150, color: t.code.text }}>
+          {left}
+        </div>
+      ) : (
+        <div style={{ opacity: ramp(frame, endAt, 8), textAlign: "center", fontFamily: t.fonts.heading, fontWeight: 800, fontSize: 150, lineHeight: 1.05, color: t.colors.groundText }}>{children}</div>
+      )}
     </div>
   );
 };
 
-export const GithubMark: React.FC<{ readonly size: number; readonly color: string }> = ({ size, color }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
-    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-  </svg>
-);
-
-// ---------- Komponen khusus video ini ----------
-
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const ramp = (frame: number, start: number, dur: number): number => interpolate(frame, [start, start + dur], [0, 1], { ...clamp, easing: EASE });
-
-// Chip sumber (hook): repo yang dijelaskan.
-export const SourceChip: React.FC<{ readonly delay: number; readonly children: React.ReactNode }> = ({ delay, children }) => {
-  const t = useTheme();
-  return (
-    <Enter name="Sumber" delay={delay} y={24} style={{ display: "flex", justifyContent: "center" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "12px 26px", borderRadius: 999, backgroundColor: t.code.raised, border: `2px solid ${t.code.line}`, fontFamily: t.fonts.mono, fontWeight: 600, fontSize: 26, color: t.code.text }}>
-        <GithubMark size={32} color={t.colors.groundTextMuted} />
-        {children}
-      </div>
-    </Enter>
-  );
-};
-
-// Angka besar yang naik dari 0 ke `to` (hook, tanda minus ditempel di depan).
-export const BigNumber: React.FC<{ readonly delay: number; readonly to: number; readonly suffix?: string; readonly prefix?: string; readonly size?: number; readonly accent?: boolean; readonly name: string }> = ({ delay, to, suffix = "", prefix = "", size = 260, accent, name }) => {
+// Kipas poster cuplikan (galeri Lemomo): terbuka dari tumpukan di tengah, lalu mengayun pelan.
+export const PosterFan: React.FC<{ readonly start: number; readonly images: readonly string[] }> = ({ start, images }) => {
   const t = useTheme();
   const frame = useCurrentFrame();
-  const v = Math.round(to * ramp(frame, delay, 24));
+  const mid = (images.length - 1) / 2;
   return (
-    <Enter name={name} delay={delay} y={50} style={{ textAlign: "center", fontFamily: t.fonts.heading, fontWeight: 800, fontSize: size, lineHeight: 1, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums", color: accent ? t.colors.groundEmphasis : t.colors.groundText }}>
-      {prefix}
-      {v}
-      {suffix}
-    </Enter>
-  );
-};
-
-// Blok terminal: baris diketik mulai waktu tiap baris; baris terakhir (ok) hijau.
-export const Terminal: React.FC<{ readonly lines: readonly { readonly text: string; readonly at: number; readonly ok?: boolean }[] }> = ({ lines }) => {
-  const t = useTheme();
-  const frame = useCurrentFrame();
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22, padding: "28px 30px 36px", borderRadius: t.radius.large, backgroundColor: t.code.bg, border: `2px solid ${t.code.line}`, boxShadow: t.shadows.lift }}>
-      <div style={{ display: "flex", gap: 10 }}>
-        {[0, 1, 2].map((i) => (
-          <div key={i} style={{ width: 18, height: 18, borderRadius: 999, backgroundColor: t.code.line }} />
-        ))}
-      </div>
-      {lines.map((l) => {
-        const n = Math.round(l.text.length * ramp(frame, l.at, Math.max(10, l.text.length * 0.5)));
-        const color = l.ok ? (t.colors.success ?? t.code.text) : t.code.text;
+    <div style={{ position: "relative", height: 300 }}>
+      {images.map((src, i) => {
+        const side = i - mid;
+        const k = ramp(frame, start + (mid - Math.abs(side)) * 3, 22);
+        const float = Math.sin(frame / 22 + i) * 5;
         return (
-          <div key={l.text} style={{ minHeight: 76, fontFamily: t.fonts.mono, fontWeight: 600, fontSize: 32, lineHeight: 1.35, color, overflowWrap: "anywhere", opacity: n > 0 ? 1 : 0 }}>
-            {l.ok ? "" : "$ "}
-            {l.text.slice(0, n)}
-          </div>
+          <Img
+            key={src}
+            src={staticFile(src)}
+            style={{ position: "absolute", left: "50%", top: 30, width: 330, height: 200, marginLeft: -165, objectFit: "cover", borderRadius: t.radius.card, border: `5px solid ${t.colors.onPrimary}`, boxSizing: "border-box", boxShadow: t.shadows.lift, zIndex: 10 - Math.abs(side) * 2, opacity: k, translate: `${side * 112 * k}px ${Math.abs(side) * 20 * k + float}px`, rotate: `${side * 7 * k}deg`, scale: String(1 - Math.abs(side) * 0.07) }}
+          />
         );
       })}
     </div>
   );
 };
 
-// Kartu kutipan (closing): garis kiri, kalimat besar.
-export const QuoteCard: React.FC<{ readonly delay: number; readonly children: React.ReactNode }> = ({ delay, children }) => {
-  const t = useTheme();
-  return (
-    <Enter name="Kutipan" delay={delay} y={44} style={{ display: "flex", gap: 28, padding: "40px 36px", borderRadius: t.radius.large, backgroundColor: t.code.raised, border: `2px solid ${t.code.line}` }}>
-      <div style={{ width: 10, borderRadius: 5, backgroundColor: t.colors.primary, flexShrink: 0 }} />
-      <div style={{ fontFamily: t.fonts.heading, fontWeight: 800, fontSize: 62, lineHeight: 1.18, letterSpacing: "-0.01em", color: t.code.text }}>{children}</div>
-    </Enter>
-  );
-};
-
-// Stempel hasil (closing): lencana centang dengan satu kalimat.
-export const Stamp: React.FC<{ readonly delay: number; readonly children: React.ReactNode }> = ({ delay, children }) => {
-  const t = useTheme();
-  const green = t.colors.success ?? t.colors.primary;
-  return (
-    <Enter name="Stempel" delay={delay} y={30} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 18, padding: "20px 28px", borderRadius: 999, border: `3px solid ${green}`, fontFamily: t.fonts.body, fontWeight: 700, fontSize: 38, color: t.colors.groundText }}>
-      <Icon name="circleCheck" size={48} color={green} />
-      {children}
-    </Enter>
-  );
-};
-
-// Tombol Follow putih dan ubin file (CTA).
 export const FollowPill: React.FC<{ readonly delay: number }> = ({ delay }) => {
   const t = useTheme();
   return (
     <Enter name="Follow" delay={delay} y={40} style={{ display: "flex", justifyContent: "center" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "20px 36px", borderRadius: 999, whiteSpace: "nowrap", backgroundColor: t.colors.groundChipBg, color: t.colors.groundChipText, fontFamily: t.fonts.heading, fontWeight: 800, fontSize: 36, boxShadow: t.shadows.lift }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "20px 36px", borderRadius: 999, whiteSpace: "nowrap", backgroundColor: t.colors.groundChipBg, color: t.colors.groundChipText, fontFamily: t.fonts.heading, fontWeight: 800, fontSize: 36, border: `5px solid ${t.colors.accent}`, boxShadow: t.shadows.lift }}>
         <Icon name="userPlus" size={44} color={t.colors.groundChipText} />
         Follow @ganjar_hadiatna
       </div>
     </Enter>
-  );
-};
-
-// Diagram alur (shift): satu simpul "Kode" bercabang ke tiga hasil (gambar, musik, narasi), lalu menyatu jadi "Film".
-// Tiap tingkat muncul pada waktunya sendiri; panah tumbuh dari atas ke bawah.
-const FLOW_PARTS: readonly { readonly label: string; readonly icon: IconName }[] = [
-  { label: "Gambar", icon: "palette" },
-  { label: "Musik", icon: "bellRing" },
-  { label: "Narasi", icon: "messageCircle" },
-];
-const FlowArrow: React.FC<{ readonly at: number }> = ({ at }) => {
-  const t = useTheme();
-  const frame = useCurrentFrame();
-  const k = ramp(frame, at, 10);
-  return (
-    <div style={{ display: "flex", justifyContent: "center", height: 56, opacity: k }}>
-      <div style={{ transform: `scaleY(${k})`, transformOrigin: "top" }}>
-        <Icon name="arrowDown" size={56} color={t.colors.groundTextMuted} />
-      </div>
-    </div>
-  );
-};
-const FlowNode: React.FC<{ readonly delay: number; readonly icon: IconName; readonly name: string; readonly strong?: boolean; readonly children: React.ReactNode }> = ({ delay, icon, name, strong, children }) => {
-  const t = useTheme();
-  return (
-    <Enter name={name} delay={delay} y={30} style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 16, padding: "22px 18px", borderRadius: t.radius.large, backgroundColor: strong ? t.colors.primary : t.code.raised, border: `2px solid ${strong ? t.colors.primary : t.code.line}`, fontFamily: t.fonts.heading, fontWeight: 800, fontSize: strong ? 48 : 34, color: strong ? t.colors.onPrimary : t.code.text }}>
-      <Icon name={icon} size={strong ? 52 : 40} color={strong ? t.colors.onPrimary : t.colors.groundTextMuted} />
-      {children}
-    </Enter>
-  );
-};
-export const Flow: React.FC<{ readonly codeAt: number; readonly partsAt: readonly [number, number, number]; readonly filmAt: number }> = ({ codeAt, partsAt, filmAt }) => (
-  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-    <div style={{ display: "flex" }}>
-      <FlowNode delay={codeAt} icon="code" name="Kode" strong>
-        Kode
-      </FlowNode>
-    </div>
-    <FlowArrow at={partsAt[0] - 6} />
-    <div style={{ display: "flex", gap: 16 }}>
-      {FLOW_PARTS.map((part, i) => (
-        <FlowNode key={part.label} delay={partsAt[i]} icon={part.icon} name={part.label}>
-          {part.label}
-        </FlowNode>
-      ))}
-    </div>
-    <FlowArrow at={filmAt - 6} />
-    <div style={{ display: "flex" }}>
-      <FlowNode delay={filmAt} icon="play" name="Film" strong>
-        Film
-      </FlowNode>
-    </div>
-  </div>
-);
-
-// Deret pil kecil (syarat, biaya): teks mono di pil gelap.
-export const PillRow: React.FC<{ readonly delay: number; readonly items: readonly string[] }> = ({ delay, items }) => {
-  const t = useTheme();
-  return (
-    <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-      {items.map((item, i) => (
-        <Enter key={item} name={item} delay={delay + i * 6} y={24} style={{ padding: "12px 26px", borderRadius: 999, backgroundColor: t.code.raised, border: `2px solid ${t.code.line}`, fontFamily: t.fonts.mono, fontWeight: 700, fontSize: 32, color: t.code.text }}>
-          {item}
-        </Enter>
-      ))}
-    </div>
   );
 };

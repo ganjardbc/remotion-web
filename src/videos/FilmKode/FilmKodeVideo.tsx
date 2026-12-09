@@ -11,30 +11,30 @@ import type { VideoComposition } from "../../compositions";
 import { NARRATOR_FEET_Y, NARRATOR_MODES } from "../../reelsLayout";
 import { ThemeProvider } from "../../themes";
 import { at, DISPLAY_FIXES, estimateWords, FPS, LEAD, MUSIC_FILE, NARRATOR, SCENE_FRAMES, SCENE_IDS, SCENE_START, SUBTITLE_Y, TOTAL_FRAMES, VO, WORDS, type SceneId } from "./config";
-import { HookScene, RelateScene, ShiftScene, UrgencyScene, InstallScene, PakaiScene, ClosingScene, CtaScene } from "./scenes";
+import { HookScene, KonteksScene, SyaratScene, InstallScene, MulaiScene, PromptScene, HasilScene, CtaScene } from "./scenes";
 
 export { TOTAL_FRAMES };
 
 const SCENES: Readonly<Record<SceneId, React.FC>> = {
   hook: HookScene,
-  relate: RelateScene,
-  shift: ShiftScene,
-  urgency: UrgencyScene,
+  konteks: KonteksScene,
+  syarat: SyaratScene,
   install: InstallScene,
-  pakai: PakaiScene,
-  closing: ClosingScene,
+  mulai: MulaiScene,
+  prompt: PromptScene,
+  hasil: HasilScene,
   cta: CtaScene,
 };
 
 // Ekspresi Claude Code per scene: [detik sejak suara mulai, ekspresi]. Tambah entri dengan at("<id>", "frasa").
 const FACES: Readonly<Record<SceneId, readonly (readonly [number, FaceKey["expression"]])[]>> = {
-  hook: [[0, "serius"], [at("hook", "tanpa"), "kaget"]],
-  relate: [[0, "bingung"]],
-  shift: [[0, "mikir"], [at("shift", "jadi"), "senang"]],
-  urgency: [[0, "mikir"]],
+  hook: [[0, "senang"], [at("hook", "tanpa"), "kaget"]],
+  konteks: [[0, "serius"]],
+  syarat: [[0, "serius"]],
   install: [[0, "serius"]],
-  pakai: [[0, "senang"]],
-  closing: [[0, "serius"]],
+  mulai: [[0, "senang"]],
+  prompt: [[0, "mikir"]],
+  hasil: [[0, "serius"]],
   cta: [[0, "senang"]],
 };
 
@@ -51,13 +51,13 @@ const POSE_EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 type Look = "depan" | "kanan" | "kiri";
 const LOOK_YAW: Readonly<Record<Look, number>> = { depan: 10, kanan: 48, kiri: -48 };
 const LOOKS: Readonly<Record<SceneId, readonly (readonly [number, Look])[]>> = {
-  hook: [[0, "depan"], [at("hook", "dibuat"), "kiri"], [at("hook", "dari"), "depan"]],
-  relate: [[0, "depan"]],
-  shift: [[0, "kiri"], [at("shift", "jadi"), "depan"]],
-  urgency: [[0, "depan"]],
-  install: [[0, "kanan"], [at("install", "siapkan"), "depan"]],
-  pakai: [[0, "depan"]],
-  closing: [[0, "depan"]],
+  hook: [[0, "depan"]],
+  konteks: [[0, "kanan"], [at("konteks", "sementara"), "depan"]],
+  syarat: [[0, "depan"]],
+  install: [[0, "kiri"]],
+  mulai: [[0, "kanan"], [at("mulai", "nanti"), "depan"]],
+  prompt: [[0, "kiri"]],
+  hasil: [[0, "depan"]],
   cta: [[0, "depan"], [at("cta", "plugin"), "kiri"], [at("cta", "konten"), "depan"]],
 };
 const TURN = 0.45;
@@ -72,13 +72,13 @@ const yawAt = (now: number): number => {
 
 // Gesture badan block per scene: [detik sejak suara mulai, nama gesture]. Nama dari GESTURES (shared/gestures).
 const MOVES: Readonly<Record<SceneId, readonly (readonly [number, GestureKey["gesture"]])[]>> = {
-  hook: [[at("hook", "dibuat"), "tunjuk"], [at("hook", "Lemomo"), "angkatTangan"]],
-  relate: [],
-  shift: [[at("shift", "menulis"), "mikir"], [at("shift", "jadi"), "sorak"]],
-  urgency: [],
-  install: [[at("install", "tambahkan"), "tunjuk"]],
-  pakai: [],
-  closing: [],
+  hook: [[at("hook", "Lemomo"), "lambai"], [at("hook", "membuat"), "netral"]],
+  konteks: [[at("konteks", "menulis"), "tunjuk"]],
+  syarat: [],
+  install: [[at("install", "tambahkan"), "mengetik"]],
+  mulai: [[at("mulai", "Ketik"), "tunjuk"]],
+  prompt: [[at("prompt", "misalnya"), "mikir"]],
+  hasil: [[at("hasil", "token"), "angkatBahu"]],
   cta: [[at("cta", "Follow"), "lambai"]],
 };
 const MOVE_KEYS: readonly GestureKey[] = SCENE_IDS.flatMap((id, i) => MOVES[id].map(([t, gesture]) => ({ at: sec(SCENE_START[i] + LEAD) + t, gesture })));
@@ -107,12 +107,12 @@ const Character: React.FC = () => {
 };
 
 // Efek suara per momen: [scene, frasa SPOKEN, nama berkas di public/sfx/synth, volume]. Waktu mengikuti at() (WORDS dari audio asli
-// setelah vo-words). Hemat: ketukan tuts di perintah terminal, ding saat film jadi.
+// setelah vo-words). Hemat: ketukan tuts di perintah terminal dan prompt, ding saat film jadi.
 const SFX: readonly (readonly [SceneId, string, string, number])[] = [
-  ["shift", "jadi", "ding", 0.35],
+  ["konteks", "sementara", "ding", 0.35],
   ["install", "tambahkan", "key1", 0.4],
-  ["install", "pasang", "key2", 0.4],
-  ["pakai", "Ketik", "key3", 0.4],
+  ["install", "install", "key2", 0.4],
+  ["mulai", "Ketik", "key3", 0.4],
 ];
 
 const MUSIC_VOLUME = 0.07;

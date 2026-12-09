@@ -1,4 +1,4 @@
-// Film 99 Gaya Tanpa Model Video. Reels 9:16, 30 fps. Alur scene: Hook, Relate, Shift, Urgency, Install, Pakai, Closing, Cta.
+// Bikin Film Cukup Dari Kode. Reels 9:16, 30 fps. Alur scene: Hook, Konteks, Syarat, Install, Mulai, Prompt, Hasil, Cta.
 // Voiceover: ElevenLabs, suara Nilasari. Teks yang diucapkan ada di SPOKEN; singkatan Inggris ditulis fonetis
 // ("Ei Ai") agar terbaca benar. Selama voiceover.json kosong, durasi scene diperkirakan dari panjang teks
 // (CHARS_PER_SEC); setelah ada voiceover.json, durasi mengikuti audio.
@@ -15,18 +15,18 @@ const TAIL = 0.45;
 // dipakai selama voiceover.json kosong. Setelah klip jadi, durasi mengikuti audio.
 const CHARS_PER_SEC = 13.2;
 
-export const SCENE_IDS = ["hook", "relate", "shift", "urgency", "install", "pakai", "closing", "cta"] as const;
+export const SCENE_IDS = ["hook", "konteks", "syarat", "install", "mulai", "prompt", "hasil", "cta"] as const;
 export type SceneId = (typeof SCENE_IDS)[number];
 
 export const SPOKEN: Readonly<Record<SceneId, string>> = {
-  hook: "Film sembilan puluh sembilan gaya tanpa model video, dibuat plugin Claude Code dari Lemomo.",
-  relate: "Kamu mau bikin video, tapi harus edit manual atau bayar generator yang hasilnya acak.",
-  shift: "Lemo Opuskar membuat agen menulis kode yang menggambar tiap frame, menyusun musik, dan membacakan narasinya, jadi filmnya murni hasil kode.",
-  urgency: "Dan memasangnya cuma dua perintah, tapi cara kamu memintanya yang menentukan hasilnya.",
-  install: "Di terminal, tambahkan marketplace-nya, lalu pasang pluginnya, dan siapkan Node, ffmpeg, dan Python.",
-  pakai: "Ketik Lemo Opuskar, pilih bahasa, lalu minta dengan rumus gaya, topik, dan durasi, misalnya watercolor tentang kebun kopi selama empat puluh lima detik.",
-  closing: "Film tidak harus lahir dari model video, kadang cukup dari agen yang paham cara menggambar lewat kode.",
-  cta: "Follow kalau kamu mau tahu plugin Claude Code lainnya yang bisa dipakai untuk bikin konten.",
+  hook: "Lemomo merilis Lemo Opuskar, plugin yang bikin Claude Code membuat film bergaya cat minyak sampai miniatur three D, tanpa model video.",
+  konteks: "Agennya menulis kode, lalu kode itu menggambar tiap frame, sementara musik dan narasinya ikut dibuat.",
+  syarat: "Siapkan Node dua puluh, Ef Ef Em Peg tujuh, dan Python tiga titik sebelas ke atas, lalu atur effort ke high supaya gayanya keluar.",
+  install: "Untuk memasangnya, tambahkan marketplace-nya dulu, lalu install plugin Lemo Opuskar.",
+  mulai: "Ketik perintah Lemo Opuskar, nanti kamu ditanya mau pakai bahasa apa dan gaya yang mana.",
+  prompt: "Atau minta langsung dalam satu kalimat, misalnya film watercolor empat puluh lima detik tentang kebun kopi keluargamu.",
+  hasil: "Satu film butuh tiga puluh sampai enam puluh menit dan token yang lumayan, jadi tentukan gaya dan durasinya dari awal.",
+  cta: "Follow kalau kamu mau tahu plugin Claude Code lain yang berguna buat bikin konten.",
 };
 
 // Voiceover: eleven_v4 (bawaan Reels baru; mengabaikan speed). Tag emosi Inggris di depan teks TTS membuat intonasi mengikuti isi
@@ -34,9 +34,9 @@ export const SPOKEN: Readonly<Record<SceneId, string>> = {
 // tag dari VO_TAGS. Untuk kalimat penting, tulis VO_TEXT per scene dengan tag per kalimat: "[curious] Kalimat satu. [serious] Kalimat dua."
 // Mengubah model atau teks TTS mengubah hash klip, jadi putuskan sebelum generate semua.
 export const VO_SETTINGS = { model: "eleven_v4", speed: null } as const;
-const VO_TAGS: Readonly<Partial<Record<string, string>>> = { hook: "[intrigued]", relate: "[thoughtful]", shift: "[confident]", urgency: "[intrigued]", install: "[calm]", pakai: "[friendly]", closing: "[calm]", cta: "[friendly]" };
-// "Claude" terbaca "cloud" di hook, jadi hanya teks TTS hook yang memakai ejaan fonetis ("Klod Kod"); subtitle tetap dari SPOKEN.
-const TTS_FIX: Readonly<Partial<Record<SceneId, readonly [string, string]>>> = { hook: ["Claude Code", "Klod Kod"] };
+const VO_TAGS: Readonly<Partial<Record<string, string>>> = { hook: "[intrigued]", konteks: "[calm]", syarat: "[calm]", install: "[calm]", mulai: "[friendly]", prompt: "[curious]", hasil: "[thoughtful]", cta: "[friendly]" };
+// "Claude" terbaca "cloud", jadi hanya teks TTS yang memakai ejaan fonetis ("Klod Kod"); subtitle tetap dari SPOKEN.
+const TTS_FIX: Readonly<Partial<Record<SceneId, readonly [string, string]>>> = { hook: ["Claude Code", "Klod Kod"], cta: ["Claude Code", "Klod Kod"] };
 export const VO_TEXT: Readonly<Record<SceneId, string>> = Object.fromEntries(
   SCENE_IDS.map((id) => [id, `${VO_TAGS[id] ?? "[confident]"} ${TTS_FIX[id] ? SPOKEN[id].replace(TTS_FIX[id][0], TTS_FIX[id][1]) : SPOKEN[id]}`]),
 ) as Record<SceneId, string>;
@@ -44,14 +44,14 @@ export const VO_TEXT: Readonly<Record<SceneId, string>> = Object.fromEntries(
 // Waktu tiap kata SPOKEN (detik sejak klip suara mulai) untuk subtitle `SubtitleBand`. Kosong = pakai estimateWords() di bawah;
 // diisi dari audio asli oleh `node scripts/vo-words.mjs --video FilmKode` setelah voiceover jadi.
 export const WORDS: Readonly<Record<SceneId, readonly (readonly [string, number])[]>> = {
-  hook: [["Film", 0.12], ["sembilan", 0.48], ["puluh", 0.91], ["sembilan", 1.33], ["gaya", 2.02], ["tanpa", 2.46], ["model", 2.78], ["video,", 3.16], ["dibuat", 4.1], ["plugin", 4.48], ["Claude", 4.92], ["Code", 5.24], ["dari", 5.64], ["Lemomo.", 5.98]],
-  relate: [["Kamu", 0.08], ["mau", 0.4], ["bikin", 0.6], ["video,", 0.94], ["tapi", 1.92], ["harus", 2.36], ["edit", 2.66], ["manual", 2.94], ["atau", 3.84], ["bayar", 4.12], ["generator", 4.4], ["yang", 5.02], ["hasilnya", 5.16], ["acak.", 5.74]],
-  shift: [["Lemo", 0.1], ["Opuskar", 0.4], ["membuat", 1.1], ["agen", 1.62], ["menulis", 2.0], ["kode", 2.42], ["yang", 2.8], ["menggambar", 2.92], ["tiap", 3.54], ["frame,", 3.82], ["menyusun", 4.46], ["musik,", 4.9], ["dan", 5.62], ["membacakan", 5.76], ["narasinya,", 6.32], ["jadi", 7.4], ["filmnya", 7.96], ["murni", 8.52], ["hasil", 8.96], ["kode.", 9.28]],
-  urgency: [["Dan", 0.1], ["memasangnya", 0.28], ["cuma", 1.08], ["dua", 1.34], ["perintah,", 1.56], ["tapi", 2.74], ["cara", 3.26], ["kamu", 3.54], ["memintanya", 3.8], ["yang", 4.6], ["menentukan", 4.76], ["hasilnya.", 5.26]],
-  install: [["Di", 0.08], ["terminal,", 0.22], ["tambahkan", 1.22], ["marketplace-nya,", 1.74], ["lalu", 3.14], ["pasang", 3.58], ["pluginnya,", 3.94], ["dan", 4.94], ["siapkan", 5.24], ["Node,", 5.78], ["ffmpeg,", 6.48], ["dan", 7.28], ["Python.", 7.56]],
-  pakai: [["Ketik", 0.06], ["Lemo", 0.5], ["Opuskar,", 0.82], ["pilih", 1.86], ["bahasa,", 2.16], ["lalu", 3.2], ["minta", 3.48], ["dengan", 3.88], ["rumus", 4.18], ["gaya,", 4.56], ["topik,", 5.3], ["dan", 5.84], ["durasi,", 6.02], ["misalnya", 7.0], ["watercolor", 8.04], ["tentang", 8.8], ["kebun", 9.14], ["kopi", 9.44], ["selama", 9.94], ["empat", 10.48], ["puluh", 10.73], ["lima", 10.97], ["detik.", 11.26]],
-  closing: [["Film", 0.12], ["tidak", 0.5], ["harus", 0.76], ["lahir", 1.08], ["dari", 1.54], ["model", 1.76], ["video,", 2.1], ["kadang", 3.12], ["cukup", 3.88], ["dari", 4.18], ["agen", 4.48], ["yang", 4.78], ["paham", 5.02], ["cara", 5.5], ["menggambar", 5.74], ["lewat", 6.26], ["kode.", 6.56]],
-  cta: [["Follow", 0.14], ["kalau", 0.74], ["kamu", 0.98], ["mau", 1.26], ["tahu", 1.48], ["plugin", 1.78], ["Claude", 2.16], ["Code", 2.44], ["lainnya", 2.68], ["yang", 3.26], ["bisa", 3.44], ["dipakai", 3.68], ["untuk", 4.28], ["bikin", 4.52], ["konten.", 4.78]],
+  hook: [["Lemomo", 0.12], ["merilis", 0.94], ["Lemo", 1.52], ["Opuskar,", 1.92], ["plugin", 3.12], ["yang", 3.54], ["bikin", 3.7], ["Claude", 4], ["Code", 4.28], ["membuat", 4.52], ["film", 4.94], ["bergaya", 5.26], ["cat", 5.66], ["minyak", 5.88], ["sampai", 6.4], ["miniatur", 6.94], ["three", 7.5], ["D,", 8.13], ["tanpa", 8.26], ["model", 8.74], ["video.", 9.06]],
+  konteks: [["Agennya", 0.12], ["menulis", 0.64], ["kode,", 1.04], ["lalu", 1.92], ["kode", 2.42], ["itu", 2.72], ["menggambar", 2.92], ["tiap", 3.54], ["frame,", 3.82], ["sementara", 4.54], ["musik", 5.04], ["dan", 5.54], ["narasinya", 5.68], ["ikut", 6.5], ["dibuat.", 6.76]],
+  syarat: [["Siapkan", 0.12], ["Node", 0.66], ["dua", 0.92], ["puluh,", 1.21], ["Ef", 1.7], ["Ef", 1.89], ["Em", 2.09], ["Peg", 2.28], ["tujuh,", 2.57], ["dan", 3.06], ["Python", 3.35], ["tiga", 3.93], ["titik", 4.32], ["sebelas", 4.81], ["ke", 5.49], ["atas,", 5.68], ["lalu", 6.07], ["atur", 6.46], ["effort", 6.85], ["ke", 7.43], ["high", 7.63], ["supaya", 8.01], ["gayanya", 8.6], ["keluar.", 9.28]],
+  install: [["Untuk", 0.08], ["memasangnya,", 0.32], ["tambahkan", 1.48], ["marketplace-nya", 2.02], ["dulu,", 2.76], ["lalu", 3.68], ["install", 4.22], ["plugin", 4.68], ["Lemo", 5.22], ["Opuskar.", 5.62]],
+  mulai: [["Ketik", 0.06], ["perintah", 0.4], ["Lemo", 1.1], ["Opuskar,", 1.48], ["nanti", 2.46], ["kamu", 2.92], ["ditanya", 3.14], ["mau", 3.9], ["pakai", 4.08], ["bahasa", 4.32], ["apa", 4.76], ["dan", 5.24], ["gaya", 5.48], ["yang", 5.76], ["mana.", 5.94]],
+  prompt: [["Atau", 0.12], ["minta", 0.64], ["langsung", 0.94], ["dalam", 1.42], ["satu", 1.66], ["kalimat,", 1.9], ["misalnya", 2.72], ["film", 3.86], ["watercolor", 4.18], ["empat", 4.86], ["puluh", 5.12], ["lima", 5.39], ["detik", 5.6], ["tentang", 6.08], ["kebun", 6.5], ["kopi", 6.84], ["keluargamu.", 7.12]],
+  hasil: [["Satu", 0.12], ["film", 0.56], ["butuh", 1.24], ["tiga", 1.64], ["puluh", 1.98], ["sampai", 2.4], ["enam", 2.76], ["puluh", 2.96], ["menit", 3.22], ["dan", 4.08], ["token", 4.38], ["yang", 4.7], ["lumayan,", 4.86], ["jadi", 5.96], ["tentukan", 6.56], ["gaya", 7.1], ["dan", 7.5], ["durasinya", 7.66], ["dari", 8.3], ["awal.", 8.54]],
+  cta: [["Follow", 0.14], ["kalau", 0.76], ["kamu", 1], ["mau", 1.28], ["tahu", 1.48], ["plugin", 1.74], ["Claude", 2.12], ["Code", 2.36], ["lain", 2.58], ["yang", 3.02], ["berguna", 3.16], ["buat", 3.72], ["bikin", 3.94], ["konten.", 4.22]],
 };
 
 // Posisi dan mode karakter narator per scene: `x` titik tengah (0-1), `mode` normal | small | hidden (lihat reelsLayout.ts,
@@ -59,24 +59,24 @@ export const WORDS: Readonly<Record<SceneId, readonly (readonly [string, number]
 // konten banyak -> small (karakter kecil) atau hidden (tanpa karakter). Sesuaikan per storyboard.
 export const NARRATOR: Readonly<Record<SceneId, { readonly x: number; readonly mode: NarratorMode }>> = {
   hook: { x: 0.5, mode: "normal" },
-  relate: { x: 0.3, mode: "hidden" },
-  shift: { x: 0.62, mode: "normal" },
-  urgency: { x: 0.3, mode: "hidden" },
-  install: { x: 0.3, mode: "small" },
-  pakai: { x: 0.7, mode: "hidden" },
-  closing: { x: 0.3, mode: "small" },
+  konteks: { x: 0.3, mode: "small" },
+  syarat: { x: 0.5, mode: "hidden" },
+  install: { x: 0.7, mode: "small" },
+  mulai: { x: 0.3, mode: "small" },
+  prompt: { x: 0.7, mode: "small" },
+  hasil: { x: 0.3, mode: "small" },
   cta: { x: 0.5, mode: "normal" },
 };
 // Latar per scene. "kantor" = kantor malam dari Reels block, dipakai di scene yang ada karakternya; "datar" = latar `Backdrop` biasa
 // (ground, dark, primary) di scene tanpa karakter (mode hidden), supaya scene berselang-seling antara dunia kantor dan panel datar.
 export const WORLD: Readonly<Record<SceneId, "kantor" | { readonly flat: "ground" | "dark" | "primary" }>> = {
   hook: "kantor",
-  relate: { flat: "primary" },
-  shift: "kantor",
-  urgency: { flat: "dark" },
-  install: "kantor",
-  pakai: { flat: "ground" },
-  closing: { flat: "primary" },
+  konteks: { flat: "ground" },
+  syarat: { flat: "primary" },
+  install: { flat: "dark" },
+  mulai: { flat: "ground" },
+  prompt: { flat: "primary" },
+  hasil: { flat: "dark" },
   cta: "kantor",
 };
 export const SUBTITLE_Y: readonly number[] = SCENE_IDS.map((id) => NARRATOR_MODES[NARRATOR[id].mode].subtitleTop);
@@ -85,10 +85,15 @@ export const SUBTITLE_Y: readonly number[] = SCENE_IDS.map((id) => NARRATOR_MODE
 // (urutan kata fonetis huruf kecil -> pengganti). Kosong bila tidak ada singkatan fonetis.
 export const DISPLAY_FIXES: readonly DisplayFix[] = [
   { match: ["lemo", "opuskar"], to: "Lemo Opuscar" },
-  { match: ["sembilan", "puluh", "sembilan"], to: "99" },
+  { match: ["three", "d"], to: "3D" },
+  { match: ["node", "dua", "puluh"], to: "Node 20" },
+  { match: ["ef", "ef", "em", "peg", "tujuh"], to: "ffmpeg 7" },
+  { match: ["python", "tiga", "titik", "sebelas"], to: "Python 3.11" },
+  { match: ["empat", "puluh", "lima"], to: "45" },
+  { match: ["tiga", "puluh", "sampai", "enam", "puluh"], to: "30 sampai 60" },
 ];
 
-export const CAPTION = "Lemo Opuscar dari Lemomo: 99 gaya film untuk Claude Code, dibuat murni dari kode tanpa model video. Pasang lewat dua perintah plugin, lalu minta filmnya. Satu film butuh sekitar 30-60 menit dan banyak token. Sumber: github.com/lemomo-ai/lemo-opuscar";
+export const CAPTION = "Lemo Opuscar dari Lemomo: plugin Claude Code untuk membuat film dari kode tanpa model video, dengan 99 gaya. Pasang: claude plugin marketplace add lemomo-ai/lemo-opuscar, lalu claude plugin install lemo-opuscar@lemolab. Perlu Node 20+, ffmpeg 7+, dan Python 3.11+. Satu film butuh sekitar 30-60 menit. Sumber dan cuplikan: Lemomo, github.com/lemomo-ai/lemo-opuscar";
 export const HASHTAGS = ["#DeveloperIndonesia", "#AIForDeveloper", "#CareerDeveloper", "#ProgrammerIndonesia", "#TechMindset"] as const;
 
 const entries = (manifest as { lines: Record<string, { duration: number }> }).lines;
