@@ -58,14 +58,14 @@ export const WORDS: Readonly<Record<SceneId, readonly (readonly [string, number]
 // "Tata letak narator aman platform"). Mode menentukan tinggi karakter, tinggi area konten, dan posisi subtitle scene itu:
 // konten banyak -> small (karakter kecil) atau hidden (tanpa karakter). Sesuaikan per storyboard.
 export const NARRATOR: Readonly<Record<SceneId, { readonly x: number; readonly mode: NarratorMode }>> = {
-  hook: { x: 0.5, mode: "normal" },
+  hook: { x: 0.5, mode: "small" },
   konteks: { x: 0.3, mode: "small" },
   syarat: { x: 0.5, mode: "hidden" },
   install: { x: 0.7, mode: "small" },
   mulai: { x: 0.3, mode: "small" },
   prompt: { x: 0.7, mode: "small" },
   hasil: { x: 0.3, mode: "small" },
-  cta: { x: 0.5, mode: "normal" },
+  cta: { x: 0.5, mode: "small" },
 };
 // Latar per scene. "kantor" = kantor malam dari Reels block, dipakai di scene yang ada karakternya; "datar" = latar `Backdrop` biasa
 // (ground, dark, primary) di scene tanpa karakter (mode hidden), supaya scene berselang-seling antara dunia kantor dan panel datar.
@@ -79,7 +79,8 @@ export const WORLD: Readonly<Record<SceneId, "kantor" | { readonly flat: "ground
   hasil: { flat: "dark" },
   cta: "kantor",
 };
-export const SUBTITLE_Y: readonly number[] = SCENE_IDS.map((id) => NARRATOR_MODES[NARRATOR[id].mode].subtitleTop);
+// Satu posisi subtitle untuk semua scene; karena itu karakter memakai mode "small" atau "hidden", tidak "normal".
+export const SUBTITLE_Y: readonly number[] = SCENE_IDS.map(() => NARRATOR_MODES.small.subtitleTop);
 
 // Subtitle menampilkan ejaan asli, bukan ejaan fonetis SPOKEN yang hanya untuk suara. Contoh: { match: ["ei", "ai"], to: "AI" }
 // (urutan kata fonetis huruf kecil -> pengganti). Kosong bila tidak ada singkatan fonetis.
