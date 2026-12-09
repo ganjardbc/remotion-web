@@ -103,7 +103,6 @@ const headFront =
     return (
       <>
         <rect width={w} height={h} fill={C.skin} />
-        <rect y={h - 18} width={w} height={18} fill={C.skinShade} opacity={0.22} />
         <ellipse cx={19} cy={66} rx={7} ry={4} fill={C.blush} opacity={f.blush * 0.55} />
         <ellipse cx={81} cy={66} rx={7} ry={4} fill={C.blush} opacity={f.blush * 0.55} />
         {brows(f)}
