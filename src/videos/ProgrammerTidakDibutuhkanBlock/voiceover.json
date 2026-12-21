@@ -1,0 +1,54 @@
+{
+  "lines": {
+    "cara-01": {
+      "hash": "ee057450dd69",
+      "file": "voiceover/cara-01.mp3",
+      "duration": 12.77
+    },
+    "closing-01": {
+      "hash": "2de54723388b",
+      "file": "voiceover/closing-01.mp3",
+      "duration": 4.49
+    },
+    "cta-01": {
+      "hash": "ec543ab2915a",
+      "file": "voiceover/cta-01.mp3",
+      "duration": 6.02
+    },
+    "hook-01": {
+      "hash": "f4c94eb37a55",
+      "file": "voiceover/hook-01.mp3",
+      "duration": 7.95
+    },
+    "relate-01": {
+      "hash": "942ba72730d2",
+      "file": "voiceover/relate-01.mp3",
+      "duration": 4.66
+    },
+    "relate-02": {
+      "hash": "a67c21f8537b",
+      "file": "voiceover/relate-02.mp3",
+      "duration": 6.22
+    },
+    "shift-01": {
+      "hash": "60c40c45ad98",
+      "file": "voiceover/shift-01.mp3",
+      "duration": 9.03
+    },
+    "shift-02": {
+      "hash": "aa5ab994fa53",
+      "file": "voiceover/shift-02.mp3",
+      "duration": 2.2
+    },
+    "shift-03": {
+      "hash": "86f4a3108644",
+      "file": "voiceover/shift-03.mp3",
+      "duration": 8.12
+    },
+    "urgency-01": {
+      "hash": "0f0635445f66",
+      "file": "voiceover/urgency-01.mp3",
+      "duration": 7.51
+    }
+  }
+}

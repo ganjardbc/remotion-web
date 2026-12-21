@@ -53,6 +53,8 @@ if (isReelsDialog) {
   // VO_SETTINGS di config.ts video menimpa model dan speed bawaan voices.json (speed null = tidak dikirim).
   const cfg = await bundle(join(dir, "config.ts"), "dialog-config.mjs");
   const set = cfg.VO_SETTINGS ?? {};
+  // VO_VOICES di config.ts video = { karakter: idSuara } menimpa suara bawaan voices.json.
+  const voices = vo.voicesWith(cfg.VO_VOICES ?? {});
   const model = set.model ?? vo.VO_MODEL;
   const speed = "speed" in set ? set.speed : vo.VO_SPEED;
   const manifestFile = join(dir, "voiceover.json");
@@ -61,7 +63,7 @@ if (isReelsDialog) {
     sc.lines.forEach((l, i) => {
       const id = vo.lineId(sc.id, i);
       const text = vo.ttsText(l);
-      const voice = vo.VO_VOICES[l.who];
+      const voice = voices[l.who];
       const hash = sha(voice.id, model, text);
       const entry = manifest[id];
       rows.push({ id, scene: sc.id, who: l.who, voice: voice.name, voice_id: voice.id, model, speed: speed ?? null, text, chars: text.length, hash, status: statusOf(entry, hash), slot: l.dur, duration: entry?.duration ?? null });
