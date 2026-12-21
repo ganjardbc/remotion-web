@@ -68,7 +68,7 @@ Teks layar scene tampil di papan, bukan di kartu atas. Karakter berdiri; `cast` 
 - `npm run validate:structure` memeriksa `scenes.ts`: urutan baris, cutaway (jenis, tidak tumpang tindih, tidak melewati akhir scene), ekspresi, tanda sorotan, nada, teks TODO.
 
 ### Voiceover Reels dialog
-- Satu klip per baris ucapan, id = id scene + nomor urut (`hook-01`). Suara dari `voices.json`: Ari Eko untuk Ganjar, Nilasari untuk Robot dan Claude Code. Bawaan mesin `eleven_multilingual_v2`, `speed` 1.2.
+- Satu klip per baris ucapan, id = id scene + nomor urut (`hook-01`). Suara dari `voices.json`: Ganjar (suara asli sendiri, `0Siaj9h8Q0nnyzEMRjgy`) untuk Ganjar, Nilasari untuk Robot dan Claude Code. Video lama mengunci Ari Eko lewat `VO_VOICES` di `config.ts`. Bawaan mesin `eleven_multilingual_v2`, `speed` 1.2.
 - Video baru memakai `VO_SETTINGS = { model: "eleven_v4", speed: null }` dengan tag emosi per baris (`eleven_v4` mengabaikan `speed`). Klip terlalu cepat diperlambat dengan ffmpeg `atempo`, bukan generate ulang.
 - Setelah voiceover jadi, ukur ulang waktu baris, kata (`wordTimes`), cutaway, dan sfx dari audio asli (`silencedetect`).
 - Alur: `node scripts/vo-lines.mjs --video <Nama>` lalu `node scripts/vo-generate.mjs --video <Nama>` (minta konfirmasi jumlah huruf dan kredit). Durasi scene mengikuti audio. Hash = sha1 `voiceId|model|teks`.

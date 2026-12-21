@@ -19,4 +19,6 @@ export const VO_SETTINGS: VoSettings = { model: "eleven_v4", speed: null };
 export const CAPTION = "Limit AI habis, tiba-tiba aku lupa cara nulis for loop. Bukan lambat, cuma belum pernah latihan tanpa AI. Berapa lama kamu bisa kerja tanpa dia? Follow kalau mau tahu cara tetap jago saat limit habis.";
 export const HASHTAGS = ["#DeveloperIndonesia", "#AIForDeveloper", "#CareerDeveloper", "#ProgrammerIndonesia", "#TechMindset"] as const;
 
+// Suara Ganjar dikunci ke Ari Eko supaya klip yang sudah ada tidak berubah hash saat suara bawaan di voices.json berganti.
+export const VO_VOICES: Readonly<Record<string, string>> = { ganjar: "Se50W0zoqlDUbFxvcN9h" };
 export const VO_MANIFEST: Readonly<Record<string, VoEntry>> = (manifest as { lines: Record<string, VoEntry> }).lines;

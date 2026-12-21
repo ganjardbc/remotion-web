@@ -22,4 +22,6 @@ export const VO_SETTINGS: VoSettings = { model: "eleven_v4", speed: null };
 export const CAPTION = "Bisa bikin pakai AI itu satu hal. Bisa ngajarin orang itu hal lain. Kamu di posisi yang mana?";
 export const HASHTAGS = ["#DeveloperIndonesia", "#AIForDeveloper", "#CareerDeveloper", "#ProgrammerIndonesia", "#TechMindset"] as const;
 
+// Suara Ganjar dikunci ke Ari Eko supaya klip yang sudah ada tidak berubah hash saat suara bawaan di voices.json berganti.
+export const VO_VOICES: Readonly<Record<string, string>> = { ganjar: "Se50W0zoqlDUbFxvcN9h" };
 export const VO_MANIFEST: Readonly<Record<string, VoEntry>> = (manifest as { lines: Record<string, VoEntry> }).lines;
