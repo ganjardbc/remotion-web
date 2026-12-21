@@ -1,9 +1,9 @@
 {
   "lines": {
     "closing-01": {
-      "hash": "b3b2661aa662",
+      "hash": "c0f02089468c",
       "file": "voiceover/closing-01.mp3",
-      "duration": 8.45
+      "duration": 7.84
     },
     "cta-01": {
       "hash": "43ae7a1c9d49",
@@ -16,9 +16,9 @@
       "duration": 5.86
     },
     "hook-02": {
-      "hash": "84af9e54be55",
+      "hash": "d00f4b0d0bdd",
       "file": "voiceover/hook-02.mp3",
-      "duration": 2.67
+      "duration": 2.53
     },
     "jawab-01": {
       "hash": "af335bf65888",
@@ -26,19 +26,19 @@
       "duration": 2.42
     },
     "jawab-02": {
-      "hash": "e8badbe3f5a6",
+      "hash": "adf4afa2193c",
       "file": "voiceover/jawab-02.mp3",
-      "duration": 6.88
+      "duration": 6.66
     },
     "relate-01": {
-      "hash": "e8515e91dcb3",
+      "hash": "ec8cd74cfc12",
       "file": "voiceover/relate-01.mp3",
-      "duration": 8.37
+      "duration": 8.05
     },
     "shift-01": {
-      "hash": "afb26d84710e",
+      "hash": "c7acb737430d",
       "file": "voiceover/shift-01.mp3",
-      "duration": 8.79
+      "duration": 8.43
     }
   }
 }
